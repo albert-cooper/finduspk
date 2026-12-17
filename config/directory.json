@@ -1,0 +1,63 @@
+{
+  "sections": [
+    {
+      "id": "verify",
+      "code": "01",
+      "name": {
+        "en": "Device status and service"
+      },
+      "shortName": {
+        "en": "Device checks"
+      },
+      "description": {
+        "en": "Identify the service relevant to your phone before submitting any device information."
+      },
+      "items": [
+        {
+          "name": "PTA DIRBS",
+          "url": "https://dirbs.pta.gov.pk/faqs",
+          "description": "Official guidance on device identifiers and PTA verification channels.",
+          "articleSlug": "how-to-check-a-phones-pta-status-before-you-buy",
+          "articleLabel": "Read the PTA checklist"
+        },
+        {
+          "name": "Samsung Pakistan",
+          "url": "https://www.samsung.com/pk/support/warranty/",
+          "description": "Warranty coverage and service terms for Samsung products in Pakistan.",
+          "checkedOn": "2026-12-17",
+          "articleSlug": "how-to-check-samsung-phone-warranty-in-pakistan",
+          "articleLabel": "Prepare a warranty inquiry"
+        }
+      ]
+    },
+    {
+      "id": "switch",
+      "code": "02",
+      "name": {
+        "en": "Setup and transfer"
+      },
+      "shortName": {
+        "en": "Transfer"
+      },
+      "description": {
+        "en": "Choose guidance for the operating system on your new device."
+      },
+      "items": [
+        {
+          "name": "Google Android Help",
+          "url": "https://support.google.com/android/answer/6193424?hl=en",
+          "description": "Set up a new Android phone and transfer apps and data.",
+          "checkedOn": "2026-12-17",
+          "articleSlug": "what-to-check-before-you-erase-your-old-android-phone",
+          "articleLabel": "Use the transfer checklist"
+        },
+        {
+          "name": "Apple Support",
+          "url": "https://support.apple.com/en-us/102659",
+          "description": "Set up a new iPhone with Apple Quick Start.",
+          "checkedOn": "2026-12-17"
+        }
+      ]
+    }
+  ]
+}

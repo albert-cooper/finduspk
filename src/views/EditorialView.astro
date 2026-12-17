@@ -1,0 +1,141 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site, pagesMeta } from '../lib/config';
+import {
+  useTranslations,
+  pickLocalized,
+  withLocale,
+  isChinese,
+  isTraditionalChinese,
+  type Lang,
+} from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const lastUpdated = pickLocalized(pagesMeta.lastUpdated, lang, '');
+const zhTW = isTraditionalChinese(lang);
+const zh = isChinese(lang);
+const desc = zhTW
+  ? `了解 ${site.name} 的內容審校流程、編輯獨立性原則、來源透明標準與更正機制。`
+  : zh
+    ? `了解 ${site.name} 的内容审校流程、编辑独立性原则、来源透明标准与更正机制。`
+    : `Learn about ${site.name}'s editorial workflow, independence standards, fact-checking rules, and correction policy.`;
+---
+
+<BaseLayout title={t('nav.editorial')} description={desc} lang={lang}>
+  <article class="max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
+    <nav class="font-mono text-xs uppercase tracking-wider mb-6 pb-4 border-b border-[var(--color-border)] flex items-center justify-between" aria-label="Breadcrumb">
+      <ol class="flex items-center space-x-2 text-[var(--color-muted-foreground)]">
+        <li>
+          <a href={withLocale('/', lang)} class="hover:text-[var(--color-primary)]">{t('nav.home')}</a>
+        </li>
+        <li aria-hidden="true">/</li>
+        <li class="text-[var(--color-foreground)] font-semibold">{t('nav.editorial')}</li>
+      </ol>
+      <span class="text-[var(--color-muted-foreground)]">EDITORIAL STANDARDS</span>
+    </nav>
+
+    <header class="mb-10 pb-8 border-b-2 border-[var(--color-border-strong)]">
+      <div class="editorial-kicker mb-2.5">STANDARDS & ETHICS</div>
+      <h1 class="font-editorial text-4xl sm:text-5xl font-bold text-[var(--color-foreground)] mb-4">
+        {t('nav.editorial')}
+      </h1>
+      <p class="text-base sm:text-lg text-[var(--color-muted-foreground)] max-w-3xl leading-relaxed">
+        {desc}
+      </p>
+    </header>
+
+    <div class="prose max-w-3xl">
+      {zhTW ? (
+        <>
+          <h2>內容編審流程</h2>
+          <ol>
+            <li><strong>選題評估</strong> — 以讀者實際問題為出發點，剔除重複與低價值話題。</li>
+            <li><strong>一手資料查證</strong> — 優先查閱官方文檔、產品規格頁、原始研究與公開報告。</li>
+            <li><strong>結構化起草</strong> — 提供清晰前提條件、對照依據與讀者可自行驗證的操作步驟。</li>
+            <li><strong>事實與連結複核</strong> — 逐項核對數字、版本號、價格與外鏈有效性。</li>
+            <li><strong>終審發布與持續更新</strong> — 上線後跟進重要變動，必要時修訂內容並標註更新日期。</li>
+          </ol>
+
+          <h2>編輯獨立性與商業邊界</h2>
+          <ul>
+            <li>所有觀點、對比與選型建議均基於編輯團隊的獨立判斷，不接受廠商干預結論。</li>
+            <li>若網站展示第三方廣告（如 Google AdSense），廣告內容與編輯正文嚴格區分。</li>
+            <li>任何潛在利益關係或測試樣品來源均會在相應文章中明確披露。</li>
+          </ul>
+
+          <h2>更正與修訂政策</h2>
+          <p>
+            我們力求準確，但資訊與產品會持續演變。若發現事實偏差或過時參數，歡迎透過 <a href={withLocale('/contact/', lang)}>聯繫頁面</a> 告知我們。經核實後我們會儘速修正正文並標註更新日期。
+          </p>
+          <p>
+            關於資料優先級與驗證細節，請進一步閱讀 <a href={withLocale('/methodology/', lang)}>來源方法</a>。
+          </p>
+        </>
+      ) : zh ? (
+        <>
+          <h2>内容编审流程</h2>
+          <ol>
+            <li><strong>选题评估</strong> — 以读者真实问题为出发点，剔除重复与低价值搬运话题。</li>
+            <li><strong>一手资料查证</strong> — 优先查阅官方文档、产品规格页、原始研究与公开报告。</li>
+            <li><strong>结构化起草</strong> — 提供清晰前提条件、对照依据与读者可自行验证的操作步骤。</li>
+            <li><strong>事实与链接复核</strong> — 逐项核对数字、版本号、价格与外链有效性。</li>
+            <li><strong>终审发布与持续更新</strong> — 上线后跟进重要变动，必要时修订内容并标注更新日期。</li>
+          </ol>
+
+          <h2>编辑独立性与商业边界</h2>
+          <ul>
+            <li>所有观点、对比与选型建议均基于编辑团队的独立判断，不接受厂商干预结论。</li>
+            <li>若网站展示第三方广告（如 Google AdSense），广告内容与编辑正文严格区分。</li>
+            <li>任何潜在利益关系或测试样品来源均会在相应文章中明确披露。</li>
+          </ul>
+
+          <h2>更正与修订政策</h2>
+          <p>
+            我们力求准确，但信息与产品会持续演变。若发现事实偏差或过时参数，欢迎通过 <a href={withLocale('/contact/', lang)}>联系页面</a> 告知我们。经核实后我们会尽快修正正文并标注更新日期。
+          </p>
+          <p>
+            关于资料优先级与验证细节，请进一步阅读 <a href={withLocale('/methodology/', lang)}>来源方法</a>。
+          </p>
+        </>
+      ) : (
+        <>
+          <h2>Content Review Process</h2>
+          <ol>
+            <li><strong>Topic Selection</strong> — Focus on concrete reader questions with clear practical value rather than recycled headlines.</li>
+            <li><strong>Primary-Source Research</strong> — Consult official documentation, pricing pages, release notes, and original data first.</li>
+            <li><strong>Structured Drafting</strong> — Provide applicability conditions, structured comparisons, and reproducible steps.</li>
+            <li><strong>Fact & Link Verification</strong> — Cross-check figures, version numbers, dates, and outbound links before publication.</li>
+            <li><strong>Post-Publication Updates</strong> — Monitor material changes and revise articles with an updated timestamp when needed.</li>
+          </ol>
+
+          <h2>Editorial Independence & Advertising</h2>
+          <ul>
+            <li>Editorial conclusions are independent and never sold or influenced by vendor payments.</li>
+            <li>Third-party advertising (such as Google AdSense, when enabled) is separated from editorial decisions and content.</li>
+            <li>Any conflict of interest or sponsored relationship, if ever introduced, will be disclosed clearly on the relevant page.</li>
+          </ul>
+
+          <h2>Corrections Policy</h2>
+          <p>
+            If you spot a factual inaccuracy, broken reference, or outdated specification, please notify us via our{' '}
+            <a href={withLocale('/contact/', lang)}>Contact page</a>. Verified errors are corrected promptly and marked with an updated date.
+          </p>
+          <p>
+            For how we rank sources and verify claims, see our <a href={withLocale('/methodology/', lang)}>Sourcing Methodology</a>.
+          </p>
+        </>
+      )}
+
+      {lastUpdated && (
+        <p class="text-[var(--color-muted-foreground)] mt-12 pt-8 border-t border-[var(--color-border)] font-mono text-xs">
+          {zhTW ? `最後更新：${lastUpdated}` : zh ? `最后更新：${lastUpdated}` : `Last updated: ${lastUpdated}`}
+        </p>
+      )}
+    </div>
+  </article>
+</BaseLayout>

@@ -1,0 +1,182 @@
+---
+import { site, integrations, isMultilingual } from '../lib/config';
+import { getDefaultAuthorProfile } from '../lib/authors';
+import {
+  useTranslations,
+  getCategoryList,
+  pickLocalized,
+  supportedLocales,
+  withLocale,
+  type Lang,
+} from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const currentYear = new Date().getFullYear();
+const categoryList = getCategoryList(lang);
+const manifesto = pickLocalized(site.manifesto, lang, pickLocalized(site.description, lang, ''));
+const directoryEnabled = Boolean(integrations.directory?.enabled);
+const directorySlug = integrations.directory?.slug || 'directory';
+const directoryLabel = pickLocalized(integrations.directory?.shortLabel, lang, 'Directory');
+const defaultAuthor = getDefaultAuthorProfile();
+---
+
+<footer class="bg-[var(--color-surface)] border-t-2 border-[var(--color-border-strong)] mt-20">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-14 pb-12">
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-[var(--color-border)]">
+      <div class="md:col-span-5">
+        <div class="editorial-kicker mb-3">
+          {t('footer.publicationBadge')}
+        </div>
+        <a
+          href={withLocale('/', lang)}
+          class="inline-flex items-baseline gap-1 font-editorial font-bold text-3xl tracking-tight text-[var(--color-foreground)] mb-4"
+        >
+          <span translate="no">{site.name}</span>
+          <span class="w-2 h-2 bg-[var(--color-primary)] inline-block" aria-hidden="true"></span>
+        </a>
+        <p class="text-sm text-[var(--color-muted-foreground)] leading-relaxed max-w-md mb-6">
+          {manifesto}
+        </p>
+        <div class="flex flex-wrap items-center gap-3 font-mono text-xs uppercase tracking-wider">
+          <a
+            href={withLocale('/rss.xml', lang)}
+            class="px-3 py-1.5 border border-[var(--color-border-strong)] text-[var(--color-foreground)] hover:bg-[var(--color-foreground)] hover:text-[var(--color-background)] transition-colors surface-control"
+          >
+            RSS FEED
+          </a>
+          <a
+            href={withLocale('/search/', lang)}
+            class="px-3 py-1.5 border border-[var(--color-border)] bg-[var(--color-card)] text-[var(--color-muted-foreground)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] transition-colors surface-control"
+          >
+            {t('nav.search')} →
+          </a>
+        </div>
+      </div>
+
+      <div class="md:col-span-3">
+        <h3 class="font-mono text-xs font-semibold uppercase tracking-widest text-[var(--color-foreground)] mb-4 pb-2 border-b border-[var(--color-border)]">
+          01 // {t('footer.desks')}
+        </h3>
+        <ul class="space-y-2.5 text-sm text-[var(--color-muted-foreground)]">
+          {categoryList.map((cat) => (
+            <li>
+              <a
+                href={withLocale(`/category/${cat.slug}/`, lang)}
+                class="hover:text-[var(--color-primary)] transition-colors flex items-center justify-between group"
+              >
+                <span>{cat.name}</span>
+                <span class="font-mono text-xs opacity-0 group-hover:opacity-100 text-[var(--color-primary)] transition-opacity">→</span>
+              </a>
+            </li>
+          ))}
+          {directoryEnabled && (
+            <li>
+              <a
+                href={withLocale(`/${directorySlug}/`, lang)}
+                class="hover:text-[var(--color-primary)] transition-colors flex items-center justify-between group font-medium text-[var(--color-foreground)]"
+              >
+                <span>{directoryLabel}</span>
+                <span class="font-mono text-xs text-[var(--color-primary)]">→</span>
+              </a>
+            </li>
+          )}
+        </ul>
+      </div>
+
+      <div class="md:col-span-2">
+        <h3 class="font-mono text-xs font-semibold uppercase tracking-widest text-[var(--color-foreground)] mb-4 pb-2 border-b border-[var(--color-border)]">
+          02 // {t('footer.quickLinks')}
+        </h3>
+        <ul class="space-y-2.5 text-sm text-[var(--color-muted-foreground)]">
+          <li>
+            <a href={withLocale('/', lang)} class="hover:text-[var(--color-primary)] transition-colors">
+              {t('nav.home')}
+            </a>
+          </li>
+          <li>
+            <a href={withLocale('/posts/', lang)} class="hover:text-[var(--color-primary)] transition-colors">
+              {t('nav.posts')}
+            </a>
+          </li>
+          <li>
+            <a href={withLocale('/about/', lang)} class="hover:text-[var(--color-primary)] transition-colors">
+              {t('nav.about')}
+            </a>
+          </li>
+          {defaultAuthor && (
+            <li>
+              <a href={withLocale(`/authors/${defaultAuthor.slug}/`, lang)} class="hover:text-[var(--color-primary)] transition-colors">
+                {t('footer.editorialTeam')}
+              </a>
+            </li>
+          )}
+          <li>
+            <a href={withLocale('/contact/', lang)} class="hover:text-[var(--color-primary)] transition-colors">
+              {t('nav.contact')}
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="md:col-span-2">
+        <h3 class="font-mono text-xs font-semibold uppercase tracking-widest text-[var(--color-foreground)] mb-4 pb-2 border-b border-[var(--color-border)]">
+          03 // {t('footer.legal')}
+        </h3>
+        <ul class="space-y-2.5 text-sm text-[var(--color-muted-foreground)]">
+          <li>
+            <a href={withLocale('/editorial/', lang)} class="hover:text-[var(--color-primary)] transition-colors">
+              {t('nav.editorial')}
+            </a>
+          </li>
+          <li>
+            <a href={withLocale('/methodology/', lang)} class="hover:text-[var(--color-primary)] transition-colors">
+              {t('nav.methodology')}
+            </a>
+          </li>
+          <li>
+            <a href={withLocale('/privacy/', lang)} class="hover:text-[var(--color-primary)] transition-colors">
+              {t('nav.privacy')}
+            </a>
+          </li>
+          <li>
+            <a href={withLocale('/terms/', lang)} class="hover:text-[var(--color-primary)] transition-colors">
+              {t('nav.terms')}
+            </a>
+          </li>
+          <li>
+            <a href={withLocale('/disclaimer/', lang)} class="hover:text-[var(--color-primary)] transition-colors">
+              {t('nav.disclaimer')}
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs font-mono text-[var(--color-muted-foreground)]">
+      <p>© {currentYear} {site.name}. {t('footer.allRightsReserved')}</p>
+      {isMultilingual && (
+        <div class="flex items-center gap-3">
+          {supportedLocales.map((loc, idx) => (
+            <>
+              {idx > 0 && <span>/</span>}
+              <a
+                href={withLocale('/', loc)}
+                class:list={[
+                  'hover:text-[var(--color-primary)]',
+                  loc === lang && 'text-[var(--color-foreground)] font-semibold',
+                ]}
+              >
+                {site.localeLabels[loc]?.label || loc.toUpperCase()}
+              </a>
+            </>
+          ))}
+        </div>
+      )}
+    </div>
+  </div>
+</footer>

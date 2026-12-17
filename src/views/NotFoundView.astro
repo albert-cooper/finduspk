@@ -1,0 +1,50 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site, isMultilingual } from '../lib/config';
+import { defaultLang, supportedLocales, useTranslations, withLocale } from '../lib/i18n';
+
+const t = useTranslations(defaultLang);
+---
+
+<BaseLayout
+  title={t('notFound.title')}
+  description={t('notFound.description')}
+  noindex={true}
+  disableAds={true}
+  alternateUrls={{}}
+  lang={defaultLang}
+>
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 py-20 sm:py-28">
+    <div class="border border-[var(--color-border)] bg-[var(--color-card)] border-t-2 border-t-[var(--color-border-strong)] p-8 sm:p-14 text-center surface-card">
+      <div class="editorial-kicker justify-center mb-4">ERROR 404 // NOT FOUND</div>
+      <h1 class="font-editorial text-7xl sm:text-8xl font-bold text-[var(--color-primary)] mb-6 leading-none">
+        404
+      </h1>
+      <h2 class="font-editorial text-2xl sm:text-3xl font-bold mb-3">{t('notFound.title')}</h2>
+      <p class="text-[var(--color-muted-foreground)] max-w-md mx-auto mb-8">
+        {t('notFound.description')}
+      </p>
+      <div class="flex flex-wrap justify-center gap-4">
+        <a href={withLocale('/', defaultLang)} class="btn-primary">
+          {t('notFound.backHome')} →
+        </a>
+        <a href={withLocale('/search/', defaultLang)} class="btn-secondary">
+          {t('nav.search')}
+        </a>
+      </div>
+
+      {isMultilingual && (
+        <div class="mt-10 pt-6 border-t border-[var(--color-border)] flex justify-center gap-6 font-mono text-xs uppercase tracking-wider text-[var(--color-muted-foreground)]">
+          {supportedLocales.map((loc, idx) => (
+            <>
+              {idx > 0 && <li aria-hidden="true">/</li>}
+              <a href={withLocale('/', loc)} class="hover:text-[var(--color-primary)] transition-colors">
+                {site.localeLabels[loc]?.label || loc.toUpperCase()}
+              </a>
+            </>
+          ))}
+        </div>
+      )}
+    </div>
+  </div>
+</BaseLayout>

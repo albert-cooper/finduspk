@@ -1,0 +1,194 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CategoryNav from '../components/CategoryNav.astro';
+import { site } from '../lib/config';
+import { useTranslations, pickLocalized, withLocale, type Lang } from '../lib/i18n';
+import { getTagHubs } from '../lib/tags';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const tagHubs = (await getTagHubs(lang)).slice(0, 12);
+const placeholder = pickLocalized(site.searchPlaceholder, lang, 'Search articles...');
+const noResultsPrefix = t('search.noResults');
+const readMoreLabel = t('article.readMore');
+---
+
+<BaseLayout
+  title={t('search.title')}
+  description={pickLocalized(site.description, lang, '')}
+  noindex={true}
+  disableAds={true}
+  lang={lang}
+>
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
+    <nav class="font-mono text-xs uppercase tracking-wider mb-6 pb-4 border-b border-[var(--color-border)] flex items-center justify-between" aria-label="Breadcrumb">
+      <ol class="flex items-center space-x-2 text-[var(--color-muted-foreground)]">
+        <li>
+          <a href={withLocale('/', lang)} class="hover:text-[var(--color-primary)]">{t('nav.home')}</a>
+        </li>
+        <li aria-hidden="true">/</li>
+        <li class="text-[var(--color-foreground)] font-semibold">{t('nav.search')}</li>
+      </ol>
+      <span class="text-[var(--color-muted-foreground)]">ARCHIVE SEARCH</span>
+    </nav>
+
+    <header class="mb-10 pb-8 border-b-2 border-[var(--color-border-strong)]">
+      <div class="editorial-kicker mb-2.5">{t('search.kicker')}</div>
+      <h1 class="font-editorial text-4xl sm:text-5xl font-bold text-[var(--color-foreground)] mb-6">
+        {t('search.title')}
+      </h1>
+
+      <div class="relative">
+        <label for="search-input" class="sr-only">{t('search.title')}</label>
+        <input
+          type="search"
+          id="search-input"
+          name="q"
+          autocomplete="off"
+          placeholder={placeholder}
+          class="w-full px-5 py-4 pl-12 bg-[var(--color-card)] border-2 border-[var(--color-border-strong)] surface-control text-base sm:text-lg text-[var(--color-foreground)] placeholder:text-[var(--color-muted-foreground)]/60 focus-visible:border-[var(--color-primary)] transition-colors"
+        />
+        <svg
+          class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-[var(--color-primary)]"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+        >
+          <path
+            stroke-linecap="square"
+            stroke-linejoin="miter"
+            stroke-width="2"
+            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+          />
+        </svg>
+      </div>
+    </header>
+
+    <p id="search-status" role="status" class="mb-4 text-sm text-[var(--color-muted-foreground)]"></p>
+    <div id="search-results" class="divide-y divide-[var(--color-border)] border-t border-b border-[var(--color-border)] mb-12 hidden"></div>
+
+    <section id="search-discovery" class="space-y-10">
+      <div>
+        <div class="font-mono text-xs uppercase tracking-widest text-[var(--color-muted-foreground)] mb-4">
+          {t('search.byCategory')}
+        </div>
+        <CategoryNav lang={lang} />
+      </div>
+
+      {tagHubs.length > 0 && (
+        <div class="pt-8 border-t border-[var(--color-border)]">
+          <div class="font-mono text-xs uppercase tracking-widest text-[var(--color-muted-foreground)] mb-4">
+            {t('search.byTag')}
+          </div>
+          <div class="flex flex-wrap gap-2">
+            {tagHubs.map((tag) => (
+              <a
+                href={withLocale(`/tag/${tag.slug}/`, lang)}
+                class="px-3 py-1.5 font-mono text-xs border border-[var(--color-border)] bg-[var(--color-card)] text-[var(--color-foreground)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] transition-colors surface-control"
+              >
+                #{tag.label} <span>({tag.count})</span>
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
+    </section>
+  </div>
+
+  <script define:vars={{ noResultsPrefix, readMoreLabel }}>
+    let pagefind = null;
+    let searchVersion = 0;
+    let debounceTimer;
+
+    function escapeHtml(input) {
+      return String(input)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    async function initPagefind() {
+      if (!pagefind) {
+        try {
+          const pagefindPath = '/pagefind/pagefind.js';
+          pagefind = await import(/* @vite-ignore */ pagefindPath);
+        } catch {
+          pagefind = null;
+        }
+      }
+      return pagefind;
+    }
+
+    const searchInput = document.getElementById('search-input');
+    const searchResults = document.getElementById('search-results');
+    const status = document.getElementById('search-status');
+
+    async function runSearch(query) {
+      const version = ++searchVersion;
+      searchResults.replaceChildren();
+      searchResults.classList.add('hidden');
+      if (!query.trim()) {
+        status.textContent = '';
+        return;
+      }
+
+      status.textContent = 'Searching…';
+      let search, results;
+      try {
+        const pf = await initPagefind();
+        if (!pf) throw new Error('Search index unavailable');
+        search = await pf.search(query);
+        if (version !== searchVersion) return;
+        results = await Promise.all(search.results.slice(0, 12).map((result) => result.data()));
+      } catch {
+        if (version === searchVersion) status.textContent = 'Search is unavailable. Try reloading or browse by category below.';
+        return;
+      }
+      if (version !== searchVersion) return;
+      if (!results.length) {
+        status.textContent = `${noResultsPrefix} “${query}”`;
+        return;
+      }
+      const total = search.results.length;
+      status.textContent = total > results.length
+        ? `Showing ${results.length} of ${total} results`
+        : `${total} ${total === 1 ? 'result' : 'results'}`;
+      searchResults.classList.remove('hidden');
+      searchResults.innerHTML = results
+        .map(
+          (result) => `
+          <a href="${escapeHtml(result.url)}" class="group block p-6 bg-[var(--color-card)] hover:bg-[var(--color-surface)] transition-colors">
+            <h2 class="font-editorial text-xl font-bold mb-2 text-[var(--color-foreground)] group-hover:text-[var(--color-primary)] transition-colors">${escapeHtml(result.meta?.title || 'Untitled')}</h2>
+            <p class="text-sm text-[var(--color-muted-foreground)] line-clamp-2 leading-relaxed">${result.excerpt || ''}</p>
+            <span class="mt-2 inline-block text-sm underline">${escapeHtml(readMoreLabel)}</span>
+          </a>
+        `
+        )
+        .join('');
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    const initialQuery = params.get('q');
+    if (initialQuery && searchInput) {
+      searchInput.value = initialQuery;
+      runSearch(initialQuery);
+    }
+
+    searchInput?.addEventListener('input', (e) => {
+      const query = e.target.value;
+      const url = new URL(window.location.href);
+      if (query.trim()) url.searchParams.set('q', query.trim());
+      else url.searchParams.delete('q');
+      history.replaceState(null, '', url);
+      searchVersion++;
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => runSearch(query), 150);
+    });
+  </script>
+</BaseLayout>

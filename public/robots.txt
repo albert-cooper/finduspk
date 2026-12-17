@@ -1,0 +1,7 @@
+# robots.txt for FIND US PK (www.finduspk.com)
+
+User-agent: *
+Allow: /
+Disallow: /api/
+
+Sitemap: https://www.finduspk.com/sitemap-index.xml

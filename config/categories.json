@@ -1,0 +1,156 @@
+{
+  "categories": [
+    {
+      "slug": "buying-guides",
+      "code": "01",
+      "name": {
+        "en": "Buying Guides"
+      },
+      "description": {
+        "en": "Compare local models and check a used handset before paying."
+      },
+      "seoTitle": {
+        "en": "Buying Guides"
+      },
+      "seoDescription": {
+        "en": "Compare local models and check a used handset before paying."
+      },
+      "intro": {
+        "en": [
+          "Start with the model code and storage on the actual handset. A listing name can cover multiple hardware variants and warranty arrangements.",
+          "These guides turn a short list into questions for the seller and checks you can repeat at the counter or during an online return window."
+        ]
+      },
+      "faq": {
+        "en": [
+          {
+            "question": "What should I compare first?",
+            "answer": "Record the exact model, RAM and storage, return window, seller, and warranty provider for each offer."
+          },
+          {
+            "question": "Can I use a listing photo to verify the phone?",
+            "answer": "Use listing photos for browsing. Check the device itself and match the details before paying or accepting delivery."
+          },
+          {
+            "question": "Does PTA status tell me whether a phone is in good condition?",
+            "answer": "Check network status, battery, screen, and controls separately."
+          }
+        ]
+      }
+    },
+    {
+      "slug": "pta-and-sim",
+      "code": "02",
+      "name": {
+        "en": "PTA & SIM"
+      },
+      "description": {
+        "en": "Find official device checks before relying on a local SIM or eSIM."
+      },
+      "seoTitle": {
+        "en": "PTA & SIM"
+      },
+      "seoDescription": {
+        "en": "Find official device checks before relying on a local SIM or eSIM."
+      },
+      "intro": {
+        "en": [
+          "Pause at the point where the seller says a device will work on a Pakistani mobile network. Check the identifiers shown by the handset against the official service.",
+          "A dual-SIM device can have multiple identifiers. These guides explain how to check each one and what to do when a result is unclear."
+        ]
+      },
+      "faq": {
+        "en": [
+          {
+            "question": "Which identifier should I check?",
+            "answer": "Use the IMEIs displayed by the phone and check each one offered for mobile service."
+          },
+          {
+            "question": "Where should I enter the number?",
+            "answer": "Use a PTA verification channel linked from its official DIRBS resources."
+          },
+          {
+            "question": "What if the response shows a different model?",
+            "answer": "Recheck the number on the handset and ask PTA or the seller to resolve the mismatch before buying."
+          }
+        ]
+      }
+    },
+    {
+      "slug": "warranty-and-repairs",
+      "code": "03",
+      "name": {
+        "en": "Warranty & Repairs"
+      },
+      "description": {
+        "en": "Check the warranty provider and prepare for authorized service."
+      },
+      "seoTitle": {
+        "en": "Warranty & Repairs"
+      },
+      "seoDescription": {
+        "en": "Check the warranty provider and prepare for authorized service."
+      },
+      "intro": {
+        "en": [
+          "When a seller mentions a warranty, ask for the terms that apply to the exact model and the office or service centre that handles claims.",
+          "Before visiting a repair desk, gather the purchase record and ask what the centre needs to inspect the device. The guides provide questions and paperwork checklists."
+        ]
+      },
+      "faq": {
+        "en": [
+          {
+            "question": "What purchase record should I keep?",
+            "answer": "Keep the dated receipt or invoice with the seller and model details and any warranty document supplied with the phone."
+          },
+          {
+            "question": "Can an imported handset be repaired locally?",
+            "answer": "Ask the manufacturer or an authorized service centre about the specific model and region of sale."
+          },
+          {
+            "question": "Where do I check who provides the warranty?",
+            "answer": "Read the invoice and warranty terms, then confirm disputed details with the named provider."
+          }
+        ]
+      }
+    },
+    {
+      "slug": "setup-and-switching",
+      "code": "04",
+      "name": {
+        "en": "Setup & Switching"
+      },
+      "description": {
+        "en": "Move essentials and check the new phone before clearing the old one."
+      },
+      "seoTitle": {
+        "en": "Setup & Switching"
+      },
+      "seoDescription": {
+        "en": "Move essentials and check the new phone before clearing the old one."
+      },
+      "intro": {
+        "en": [
+          "Start the transfer while you can still unlock the old phone and sign in to your accounts. Leave time to copy files stored outside normal backups.",
+          "Before erasing your old phone, open important files on the new one and confirm you can sign in to services that ask for a second factor."
+        ]
+      },
+      "faq": {
+        "en": [
+          {
+            "question": "Does a transfer include all app data?",
+            "answer": "Coverage varies by app and handset. Check app-specific transfer or backup instructions for data you need."
+          },
+          {
+            "question": "When should I erase the old phone?",
+            "answer": "After checking your files, accounts, and connectivity on the new device and preserving a backup you can access."
+          },
+          {
+            "question": "What if the destination has less storage?",
+            "answer": "Check available space, select what to transfer first, and keep a separate copy of large files."
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,165 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site, pagesMeta } from '../lib/config';
+import {
+  useTranslations,
+  pickLocalized,
+  withLocale,
+  isChinese,
+  isTraditionalChinese,
+  type Lang,
+} from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const responseWindow = pickLocalized(pagesMeta.contactResponseWindow, lang, '1–3 business days');
+const zhTW = isTraditionalChinese(lang);
+const zh = isChinese(lang);
+const desc = zhTW
+  ? `聯繫 ${site.name} 編輯部，提交內容糾錯、選題建議或合規諮詢。`
+  : zh
+    ? `联系 ${site.name} 编辑部，提交内容纠错、选题建议或合规咨询。`
+    : `Contact the ${site.name} editorial desk for factual corrections, topic suggestions, or general inquiries.`;
+---
+
+<BaseLayout title={t('nav.contact')} description={desc} lang={lang}>
+  <article class="max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
+    <nav class="font-mono text-xs uppercase tracking-wider mb-6 pb-4 border-b border-[var(--color-border)] flex items-center justify-between" aria-label="Breadcrumb">
+      <ol class="flex items-center space-x-2 text-[var(--color-muted-foreground)]">
+        <li>
+          <a href={withLocale('/', lang)} class="hover:text-[var(--color-primary)]">{t('nav.home')}</a>
+        </li>
+        <li aria-hidden="true">/</li>
+        <li class="text-[var(--color-foreground)] font-semibold">{t('nav.contact')}</li>
+      </ol>
+      <span class="text-[var(--color-muted-foreground)]">EDITORIAL DESK // CONTACT</span>
+    </nav>
+
+    <header class="mb-10 pb-8 border-b-2 border-[var(--color-border-strong)]">
+      <div class="editorial-kicker mb-2.5">{zhTW ? '讀者反饋與糾錯' : zh ? '读者反馈与纠错' : 'COMMUNICATIONS & CORRECTIONS'}</div>
+      <h1 class="font-editorial text-4xl sm:text-5xl font-bold text-[var(--color-foreground)] mb-4">
+        {t('nav.contact')}
+      </h1>
+      <p class="text-base sm:text-lg text-[var(--color-muted-foreground)] max-w-2xl leading-relaxed">
+        {desc}
+      </p>
+    </header>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
+      {site.contactEmail ? <div class="bg-[var(--color-card)] border border-[var(--color-border)] border-t-2 border-t-[var(--color-border-strong)] p-7 flex flex-col justify-between surface-card">
+        <div>
+          <div class="font-mono text-xs text-[var(--color-primary)] font-semibold uppercase tracking-widest mb-2">
+            CHANNEL // 01
+          </div>
+          <h2 class="font-editorial text-2xl font-bold mb-3">
+            {zhTW ? '編輯部郵箱' : zh ? '编辑部邮箱' : 'Editorial Desk Email'}
+          </h2>
+          <p class="text-sm text-[var(--color-muted-foreground)] leading-relaxed mb-6">
+            {zhTW
+              ? '歡迎來信提交事實更正、來源補充、選題建議或隱私/版權相關請求：'
+              : zh
+                ? '欢迎来信提交事实更正、来源补充、选题建议或隐私/版权相关请求：'
+                : 'Send factual corrections, source tips, topic suggestions, or privacy requests to:'}
+          </p>
+        </div>
+        <div>
+          <a
+            href={`mailto:${site.contactEmail}`}
+            class="inline-flex items-center gap-2 font-mono text-sm font-semibold text-[var(--color-primary)] hover:underline break-all"
+          >
+            <span>{site.contactEmail}</span>
+            <span>→</span>
+          </a>
+          <p class="font-mono text-[11px] text-[var(--color-muted-foreground)] mt-2 uppercase">
+            {zhTW ? `參考回覆時間：${responseWindow}` : zh ? `参考回复时间：${responseWindow}` : `RESPONSE WINDOW: ${responseWindow}`}
+          </p>
+        </div>
+      </div> : <section class="bg-[var(--color-card)] border border-[var(--color-border)] p-7 surface-card">
+        <h2 class="font-editorial text-2xl font-bold mb-3">Editorial contact</h2>
+        <p>The public contact address will be available when the site launches.</p>
+      </section>}
+
+      <div class="bg-[var(--color-card)] border border-[var(--color-border)] border-t-2 border-t-[var(--color-border-strong)] p-7 flex flex-col justify-between surface-card">
+        <div>
+          <div class="font-mono text-xs text-[var(--color-primary)] font-semibold uppercase tracking-widest mb-2">
+            CHANNEL // 02
+          </div>
+          <h2 class="font-editorial text-2xl font-bold mb-3">
+            {zhTW ? '官方網站與訂閱' : zh ? '官方网站与订阅' : 'Website & RSS Feed'}
+          </h2>
+          <p class="text-sm text-[var(--color-muted-foreground)] leading-relaxed mb-6">
+            {zhTW
+              ? '直接透過本站域名瀏覽全部歸檔，或使用 RSS 訂閱最新更新：'
+              : zh
+                ? '直接通过本站域名浏览全部归档，或使用 RSS 订阅最新更新：'
+                : 'Browse our complete published archive directly on the web or subscribe via RSS:'}
+          </p>
+        </div>
+        <div class="space-y-2">
+          <a
+            href={site.url}
+            class="inline-flex items-center gap-2 font-mono text-sm font-semibold text-[var(--color-primary)] hover:underline"
+          >
+            <span>{site.domain}</span>
+            <span>→</span>
+          </a>
+          <div>
+            <a
+              href={withLocale('/rss.xml', lang)}
+              class="font-mono text-xs text-[var(--color-muted-foreground)] hover:text-[var(--color-primary)] underline underline-offset-4"
+            >
+              RSS FEED ({withLocale('/rss.xml', lang)})
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="prose max-w-3xl">
+      {zhTW ? (
+        <>
+          <h2>提交錯誤更正的建議格式</h2>
+          <p>為了協助我們快速核實並修正文章中的錯誤或過時資訊，來信時請盡量附上：</p>
+          <ul>
+            <li>文章完整標題與對應網址（URL）</li>
+            <li>存在疑問的段落、數據或參數位置</li>
+            <li>可資查證的一手官方文檔、公告或參考連結</li>
+          </ul>
+          <p>
+            我們會核查每一則實質糾錯，確認後及時更新正文並標註最新修訂日期。
+          </p>
+        </>
+      ) : zh ? (
+        <>
+          <h2>提交错误更正的建议格式</h2>
+          <p>为了协助我们快速核实并修正文章中的错误或过时信息，来信时请尽量附上：</p>
+          <ul>
+            <li>文章完整标题与对应网址（URL）</li>
+            <li>存在疑问的段落、数据或参数位置</li>
+            <li>可查证的一手官方文档、公告或参考链接</li>
+          </ul>
+          <p>
+            我们会核查每一条实质纠错，确认后及时更新正文并标注最新修订日期。
+          </p>
+        </>
+      ) : (
+        <>
+          <h2>How to Report an Error or Outdated Fact</h2>
+          <p>To help our editorial desk verify and apply corrections quickly, please include:</p>
+          <ul>
+            <li>The article title and exact page URL</li>
+            <li>The specific paragraph, number, setting, or claim in question</li>
+            <li>A link to the primary documentation, release note, or source showing the change</li>
+          </ul>
+          <p>
+            We review every substantive correction report and update verified issues with a visible revision date.
+          </p>
+        </>
+      )}
+    </div>
+  </article>
+</BaseLayout>

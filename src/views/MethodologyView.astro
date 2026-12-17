@@ -1,0 +1,152 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site, pagesMeta } from '../lib/config';
+import {
+  useTranslations,
+  getCategoryList,
+  pickLocalized,
+  withLocale,
+  isChinese,
+  isTraditionalChinese,
+  type Lang,
+} from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const categories = getCategoryList(lang);
+const lastUpdated = pickLocalized(pagesMeta.lastUpdated, lang, '');
+const zhTW = isTraditionalChinese(lang);
+const zh = isChinese(lang);
+const desc = zhTW
+  ? `了解 ${site.name} 如何篩選一手來源、區分官方規格與實測驗證，以及維護各欄目的內容品質。`
+  : zh
+    ? `了解 ${site.name} 如何筛选一手来源、区分官方规格与实测验证，以及维护各栏目的内容质量。`
+    : `How ${site.name} selects primary sources, distinguishes documented specs from hands-on checks, and keeps articles current.`;
+---
+
+<BaseLayout title={t('nav.methodology')} description={desc} lang={lang}>
+  <article class="max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
+    <nav class="font-mono text-xs uppercase tracking-wider mb-6 pb-4 border-b border-[var(--color-border)] flex items-center justify-between" aria-label="Breadcrumb">
+      <ol class="flex items-center space-x-2 text-[var(--color-muted-foreground)]">
+        <li>
+          <a href={withLocale('/', lang)} class="hover:text-[var(--color-primary)]">{t('nav.home')}</a>
+        </li>
+        <li aria-hidden="true">/</li>
+        <li class="text-[var(--color-foreground)] font-semibold">{t('nav.methodology')}</li>
+      </ol>
+      <span class="text-[var(--color-muted-foreground)]">RESEARCH METHODOLOGY</span>
+    </nav>
+
+    <header class="mb-10 pb-8 border-b-2 border-[var(--color-border-strong)]">
+      <div class="editorial-kicker mb-2.5">VERIFICATION & PROVENANCE</div>
+      <h1 class="font-editorial text-4xl sm:text-5xl font-bold text-[var(--color-foreground)] mb-4">
+        {t('nav.methodology')}
+      </h1>
+      <p class="text-base sm:text-lg text-[var(--color-muted-foreground)] max-w-3xl leading-relaxed">
+        {desc}
+      </p>
+    </header>
+
+    <div class="prose max-w-3xl">
+      {zhTW ? (
+        <>
+          <h2>1. 來源優先級</h2>
+          <p>
+            我們優先採用官方發布說明、技術文檔、定價頁面、標準規範、公開論文與監管文件作為事實基準。當需要行業背景補充時，會交叉比對多家可靠公開資料並明確標註出處。
+          </p>
+
+          <h2>2. 區分規格事實與親自驗證</h2>
+          <p>
+            我們嚴格區分「來自官方文檔的規格參數」與「實際操作驗證的結果」。未經實際運行的數據絕不偽裝為親測結論；對於需要依環境決定的選型問題，我們會寫清評估維度與讀者可自行驗證的方法。
+          </p>
+
+          <h2>3. 時效與更新機制</h2>
+          <p>
+            每篇文章均標明發布日期；對於價格、版本或政策頻繁變動的主題，我們在正文標註資料採集時間，並在重大變更後修訂更新。
+          </p>
+
+          <h2>4. 欄目邊界劃分</h2>
+          <ul>
+            {categories.map((cat) => (
+              <li><strong>{cat.name}</strong>：{cat.description}</li>
+            ))}
+          </ul>
+
+          <h2>5. 來源反饋渠道</h2>
+          <p>
+            如發現過時連結、數據出入或更好的原始參考，歡迎透過 <a href={withLocale('/contact/', lang)}>聯繫頁面</a> 告知我們。
+          </p>
+        </>
+      ) : zh ? (
+        <>
+          <h2>1. 来源优先级</h2>
+          <p>
+            我们优先采用官方发布说明、技术文档、定价页面、标准规范、公开论文与监管文件作为事实基准。需要行业背景补充时，会交叉比对多个可靠公开来源并明确标注出处。
+          </p>
+
+          <h2>2. 区分规格事实与实测验证</h2>
+          <p>
+            我们严格区分「来自官方文档的规格参数」与「实际操作验证的结果」。未经实际运行的数据绝不伪装为亲测结论；对于因环境而异的选型问题，我们会写清评估维度与读者可自行验证的方法。
+          </p>
+
+          <h2>3. 时效与更新机制</h2>
+          <p>
+            每篇文章均标明发布日期；对于价格、版本或政策频繁变动的主题，我们在正文标注资料核对时间，并在发生重大变更后及时修订更新。
+          </p>
+
+          <h2>4. 栏目边界划分</h2>
+          <ul>
+            {categories.map((cat) => (
+              <li><strong>{cat.name}</strong>：{cat.description}</li>
+            ))}
+          </ul>
+
+          <h2>5. 来源反馈渠道</h2>
+          <p>
+            如发现过时链接、数据出入或更权威的一手参考，欢迎通过 <a href={withLocale('/contact/', lang)}>联系页面</a> 告知我们。
+          </p>
+        </>
+      ) : (
+        <>
+          <h2>1. Source Priority</h2>
+          <p>
+            We prioritize primary sources: official product documentation, release notes, pricing tables, standards bodies, research papers, and official announcements. Secondary reporting is cross-checked against primary documentation whenever possible.
+          </p>
+
+          <h2>2. Separating Documented Specs from Hands-On Testing</h2>
+          <p>
+            Vendor references support claims about product behavior. Where an article includes a sample or cost calculation, it gives you the inputs so you can repeat it. A hands-on result requires a described setup and an observed outcome.
+          </p>
+
+          <h2>3. Freshness & Revisions</h2>
+          <p>
+            Every article displays its publication date and records material revisions. When pricing, defaults, or version limits change, we update the affected sections rather than republishing duplicate posts.
+          </p>
+
+          <h2>4. How Our Editorial Desks Are Organized</h2>
+          <ul>
+            {categories.map((cat) => (
+              <li><strong>{cat.name}</strong>: {cat.description}</li>
+            ))}
+          </ul>
+
+          <h2>5. Suggest a Primary Source</h2>
+          <p>
+            If you notice a stale link or a stronger primary reference we should review, reach out via our{' '}
+            <a href={withLocale('/contact/', lang)}>Contact page</a>.
+          </p>
+        </>
+      )}
+
+      {lastUpdated && (
+        <p class="text-[var(--color-muted-foreground)] mt-12 pt-8 border-t border-[var(--color-border)] font-mono text-xs">
+          {zhTW ? `最後更新：${lastUpdated}` : zh ? `最后更新：${lastUpdated}` : `Last updated: ${lastUpdated}`}
+        </p>
+      )}
+    </div>
+  </article>
+</BaseLayout>

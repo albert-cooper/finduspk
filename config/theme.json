@@ -1,0 +1,55 @@
+{
+  "source": "ui-ux-pro-max",
+  "sourceQuery": "consumer electronics product comparison reviews",
+  "styleId": "vibrant-and-block-based",
+  "styleName": "Vibrant & Block-based",
+  "defaultMode": "light",
+  "radius": "10px",
+  "controlRadius": "6px",
+  "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;500;600;700&family=Rubik:wght@400;500;600;700&display=swap",
+  "fonts": {
+    "serif": "'Rubik', system-ui, sans-serif",
+    "sans": "'Nunito Sans', -apple-system, BlinkMacSystemFont, sans-serif",
+    "mono": "ui-monospace, SFMono-Regular, Menlo, monospace"
+  },
+  "colors": {
+    "light": {
+      "background": "#EEF2FF",
+      "surface": "#ecf0fb",
+      "foreground": "#312E81",
+      "card": "#FFFFFF",
+      "card-foreground": "#312E81",
+      "primary": "#5054ef",
+      "primary-foreground": "#ffffff",
+      "secondary": "#818CF8",
+      "secondary-foreground": "#09090b",
+      "muted": "#EBEFF9",
+      "muted-foreground": "#475569",
+      "accent": "#16A34A",
+      "accent-foreground": "#061609",
+      "border": "#C7D2FE",
+      "border-strong": "#312E81",
+      "ring": "#5054ef"
+    },
+    "dark": {
+      "background": "#101329",
+      "surface": "#171b35",
+      "foreground": "#eef1f5",
+      "card": "#1d2140",
+      "card-foreground": "#eef1f5",
+      "primary": "#a9b1ff",
+      "primary-foreground": "#09090b",
+      "secondary": "#1f2733",
+      "secondary-foreground": "#eef1f5",
+      "muted": "#1c222d",
+      "muted-foreground": "#9aa4b2",
+      "accent": "#4ADE80",
+      "accent-foreground": "#061609",
+      "border": "#27303e",
+      "border-strong": "#dfe5ec",
+      "ring": "#a9b1ff"
+    }
+  },
+  "keyEffects": "Large sections (48px+ gaps), animated patterns, bold hover (color shift), scroll-snap, large type (32px+), 200-300ms",
+  "antiPatterns": "No preview + Slow delivery"
+}

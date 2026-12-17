@@ -1,0 +1,93 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { getCategoryName, useTranslations, withLocale, type Lang } from '../lib/i18n';
+import { formatDisplayDate, toIsoDate } from '../lib/posts';
+
+interface Props {
+  title: string;
+  description: string;
+  pubDate: Date | string;
+  category: string;
+  coverImage: ImageMetadata;
+  coverImageAlt: string;
+  slug: string;
+  lang: Lang;
+  showCategoryBadge?: boolean;
+  index?: number;
+}
+
+const {
+  title,
+  description,
+  pubDate,
+  category,
+  coverImage,
+  coverImageAlt,
+  slug,
+  lang,
+  showCategoryBadge = true,
+  index,
+} = Astro.props;
+
+const t = useTranslations(lang);
+const categoryName = getCategoryName(category, lang);
+const formattedDate = formatDisplayDate(pubDate);
+const isoDate = toIsoDate(pubDate);
+---
+
+<article class="group h-full">
+  <a
+    href={withLocale(`/posts/${slug}/`, lang)}
+    class="flex flex-col h-full bg-[var(--color-card)] border border-[var(--color-border)] hover:border-[var(--color-border-strong)] transition-colors duration-200 surface-card overflow-hidden"
+  >
+    <div class="relative overflow-hidden bg-[var(--color-surface)] border-b border-[var(--color-border)] aspect-[16/10]">
+      <Image
+        src={coverImage}
+        alt={coverImageAlt}
+        class="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+        widths={[320, 480, 640]}
+        sizes="(min-width: 1024px) 24rem, (min-width: 640px) 48vw, 96vw"
+        quality={72}
+        format="webp"
+        layout="constrained"
+        loading="lazy"
+      />
+    </div>
+
+    <div class="p-5 sm:p-6 flex flex-col flex-1 justify-between">
+      <div>
+        <div class="flex items-center justify-between gap-2 mb-3 text-xs font-mono">
+          {showCategoryBadge ? (
+            <span class="category-tag-minimal truncate">{categoryName}</span>
+          ) : (
+            <span class="text-[var(--color-muted-foreground)] uppercase tracking-wider">DISPATCH</span>
+          )}
+          <div class="flex items-center gap-2 text-[var(--color-muted-foreground)] shrink-0">
+            {typeof index === 'number' && (
+              <span class="text-[10px]" aria-hidden="true">#{String(index + 1).padStart(2, '0')}</span>
+            )}
+            <time datetime={isoDate} class="tracking-wider">{formattedDate}</time>
+          </div>
+        </div>
+
+        <h3 class="font-editorial font-bold text-[var(--color-foreground)] group-hover:text-[var(--color-primary)] transition-colors duration-200 line-clamp-2 mb-2.5 leading-snug text-lg sm:text-[19px]">
+          {title}
+        </h3>
+
+        <p class="text-sm text-[var(--color-muted-foreground)] leading-relaxed line-clamp-2 mb-5">
+          {description}
+        </p>
+      </div>
+
+      <div class="pt-3.5 border-t border-[var(--color-border)] flex items-center justify-between font-mono text-[11px] uppercase tracking-wider">
+        <span class="text-[var(--color-muted-foreground)] group-hover:text-[var(--color-foreground)] transition-colors">
+          {t('article.readMore')}
+        </span>
+        <span class="text-[var(--color-primary)] transform transition-transform duration-200 group-hover:translate-x-1">
+          →
+        </span>
+      </div>
+    </div>
+  </a>
+</article>

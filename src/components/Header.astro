@@ -1,0 +1,193 @@
+---
+import { site, integrations, theme, isMultilingual } from '../lib/config';
+import {
+  useTranslations,
+  getCategoryList,
+  pickLocalized,
+  supportedLocales,
+  withLocale,
+  type Lang,
+} from '../lib/i18n';
+import ThemeToggle from './ThemeToggle.tsx';
+import LanguageSwitch from './LanguageSwitch.tsx';
+import SearchButton from './SearchButton.tsx';
+
+interface Props {
+  lang: Lang;
+  alternateUrls?: Record<string, string>;
+  fallbackHomeUrls?: Record<string, string>;
+}
+
+const { lang, alternateUrls = {}, fallbackHomeUrls = {} } = Astro.props;
+const t = useTranslations(lang);
+const categoryList = getCategoryList(lang);
+const directoryEnabled = Boolean(integrations.directory?.enabled);
+const directorySlug = integrations.directory?.slug || 'directory';
+const directoryLabel = pickLocalized(integrations.directory?.shortLabel, lang, 'Directory');
+
+const currentPath = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`;
+const isActive = (targetPath: string) => currentPath === targetPath || currentPath.startsWith(targetPath);
+
+const localeOptions = supportedLocales.map((code) => ({
+  code,
+  label: site.localeLabels[code]?.label || code.toUpperCase(),
+  short: site.localeLabels[code]?.short || code.toUpperCase(),
+  href: alternateUrls[code] || fallbackHomeUrls[code] || withLocale('/', code),
+}));
+---
+
+<header class="sticky top-0 z-50 bg-[var(--color-background)]/95 backdrop-blur-md border-b border-[var(--color-border-strong)]">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6">
+    <div class="flex items-center justify-between gap-2 sm:gap-4 h-16">
+      <a
+        href={withLocale('/', lang)}
+        class="min-w-0 group flex items-baseline gap-1 font-editorial font-bold text-lg sm:text-[26px] tracking-tight text-[var(--color-foreground)]"
+      >
+        <span translate="no">{site.name}</span>
+        <span class="w-2 h-2 bg-[var(--color-primary)] inline-block transition-transform duration-300 group-hover:scale-125" aria-hidden="true"></span>
+      </a>
+
+      <nav class="hidden lg:flex flex-1 min-w-0 items-center justify-center gap-1 xl:gap-2" aria-label="Primary Navigation">
+        {categoryList.map((cat) => {
+          const href = withLocale(`/category/${cat.slug}/`, lang);
+          return (
+            <a
+              href={href}
+              class:list={[
+                'nav-link whitespace-nowrap px-2.5 xl:px-3 py-1.5 text-sm font-medium transition-colors duration-200 flex items-baseline gap-1',
+                isActive(href)
+                  ? 'active text-[var(--color-foreground)]'
+                  : 'text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)]',
+              ]}
+            >
+              <span>{cat.name}</span>
+            </a>
+          );
+        })}
+        {directoryEnabled && (
+          <>
+            <span class="h-3.5 w-[1px] bg-[var(--color-border)] mx-1"></span>
+            <a
+              href={withLocale(`/${directorySlug}/`, lang)}
+              class:list={[
+                'nav-link whitespace-nowrap px-2.5 xl:px-3 py-1.5 text-sm font-medium transition-colors duration-200 flex items-baseline gap-1',
+                isActive(withLocale(`/${directorySlug}/`, lang))
+                  ? 'active text-[var(--color-foreground)]'
+                  : 'text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)]',
+              ]}
+            >
+              <span>{directoryLabel}</span>
+            </a>
+          </>
+        )}
+      </nav>
+
+      <div class="shrink-0 flex items-center gap-1.5 sm:gap-2">
+        {integrations.search?.enabled !== false && (
+          <SearchButton href={withLocale('/search/', lang)} label={t('nav.search')} />
+        )}
+        {isMultilingual && (
+          <LanguageSwitch lang={lang} options={localeOptions} client:load />
+        )}
+        <ThemeToggle defaultMode={theme.defaultMode || 'light'} client:load />
+
+        <button
+          id="mobile-menu-btn"
+          type="button"
+          class="lg:hidden h-11 w-11 inline-flex items-center justify-center border border-[var(--color-border)] bg-[var(--color-card)] text-[var(--color-foreground)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] transition-colors cursor-pointer surface-control"
+          aria-label={t('nav.toggleMenu')}
+          aria-expanded="false"
+          aria-controls="mobile-menu"
+        >
+          <svg id="menu-icon-open" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="square" stroke-linejoin="miter" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+          <svg id="menu-icon-close" class="w-4 h-4 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="square" stroke-linejoin="miter" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <nav
+    id="mobile-menu"
+    class="hidden lg:hidden border-t border-[var(--color-border-strong)] bg-[var(--color-background)]"
+    aria-label="Mobile Navigation"
+  >
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-6 max-h-[calc(100dvh-4rem)] overflow-y-auto">
+      <div class="grid grid-cols-1 divide-y divide-[var(--color-border)] border-t border-b border-[var(--color-border)]">
+        {categoryList.map((cat) => {
+          const href = withLocale(`/category/${cat.slug}/`, lang);
+          return (
+            <a
+              href={href}
+              class:list={[
+                'py-3.5 px-2 flex items-center justify-between text-base font-medium transition-colors',
+                isActive(href)
+                  ? 'text-[var(--color-primary)] font-semibold bg-[var(--color-surface)]'
+                  : 'text-[var(--color-foreground)] hover:text-[var(--color-primary)]',
+              ]}
+            >
+              <div class="flex items-baseline gap-3">
+                <span>{cat.name}</span>
+              </div>
+              <span class="font-mono text-xs text-[var(--color-muted-foreground)]">→</span>
+            </a>
+          );
+        })}
+        {directoryEnabled && (
+          <a
+            href={withLocale(`/${directorySlug}/`, lang)}
+            class="py-3.5 px-2 flex items-center justify-between text-base font-medium text-[var(--color-foreground)] hover:text-[var(--color-primary)] transition-colors"
+          >
+            <div class="flex items-baseline gap-3">
+              <span>{directoryLabel}</span>
+            </div>
+            <span class="font-mono text-xs text-[var(--color-muted-foreground)]">→</span>
+          </a>
+        )}
+        <a
+          href={withLocale('/posts/', lang)}
+          class="py-3.5 px-2 flex items-center justify-between text-base font-medium text-[var(--color-foreground)] hover:text-[var(--color-primary)] transition-colors"
+        >
+          <div class="flex items-baseline gap-3">
+            <span>{t('nav.posts')}</span>
+          </div>
+          <span class="font-mono text-xs text-[var(--color-muted-foreground)]">→</span>
+        </a>
+      </div>
+
+      <div class="mt-6 flex flex-wrap items-center justify-between gap-4 text-xs font-mono uppercase tracking-wider text-[var(--color-muted-foreground)]">
+        <div class="flex flex-wrap items-center gap-4">
+          <a href={withLocale('/about/', lang)} class="hover:text-[var(--color-primary)]">{t('nav.about')}</a>
+          <a href={withLocale('/editorial/', lang)} class="hover:text-[var(--color-primary)]">{t('nav.editorial')}</a>
+          <a href={withLocale('/methodology/', lang)} class="hover:text-[var(--color-primary)]">{t('nav.methodology')}</a>
+        </div>
+        <a href={withLocale('/rss.xml', lang)} class="text-[var(--color-primary)] font-semibold">RSS FEED</a>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<script>
+  const menuBtn = document.getElementById('mobile-menu-btn');
+  const mobileMenu = document.getElementById('mobile-menu');
+  const openIcon = document.getElementById('menu-icon-open');
+  const closeIcon = document.getElementById('menu-icon-close');
+
+  function setMenuOpen(isOpen: boolean) {
+    mobileMenu?.classList.toggle('hidden', !isOpen);
+    openIcon?.classList.toggle('hidden', isOpen);
+    closeIcon?.classList.toggle('hidden', !isOpen);
+    menuBtn?.setAttribute('aria-expanded', String(isOpen));
+  }
+
+  menuBtn?.addEventListener('click', () => setMenuOpen(menuBtn.getAttribute('aria-expanded') !== 'true'));
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && menuBtn?.getAttribute('aria-expanded') === 'true') {
+      setMenuOpen(false);
+      menuBtn.focus();
+    }
+  });
+</script>

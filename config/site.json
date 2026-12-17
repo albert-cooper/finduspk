@@ -1,0 +1,45 @@
+{
+  "name": "FIND US PK",
+  "domain": "www.finduspk.com",
+  "url": "https://www.finduspk.com",
+  "foundedYear": 2026,
+  "defaultLocale": "en",
+  "locales": [
+    "en"
+  ],
+  "localeTags": {
+    "en": "en"
+  },
+  "localeLabels": {
+    "en": {
+      "label": "English",
+      "short": "EN"
+    }
+  },
+  "tagline": {
+    "en": "Phone buying and setup guides for Pakistan."
+  },
+  "description": {
+    "en": "Check a used phone, verify PTA status, understand local warranty coverage, and move your data to a new phone in Pakistan."
+  },
+  "manifesto": {
+    "en": "Know what to check before you pay, send a phone for repair, or erase your old device."
+  },
+  "editionLabel": {
+    "en": "Phone guides for Pakistan"
+  },
+  "searchPlaceholder": {
+    "en": "Search phone guides…"
+  },
+  "contactEmail": "",
+  "publisherEntity": {
+    "en": ""
+  },
+  "social": {},
+  "logo": {
+    "light": "/images/site/logo.svg",
+    "dark": "/images/site/logo-dark.svg"
+  },
+  "favicon": "/favicon.svg",
+  "ogImage": "/images/site/og-default.png"
+}

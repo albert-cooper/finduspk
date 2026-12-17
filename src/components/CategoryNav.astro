@@ -1,0 +1,40 @@
+---
+import { getCategoryList, useTranslations, withLocale, type Lang } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+  activeCategory?: string;
+}
+
+const { lang, activeCategory } = Astro.props;
+const t = useTranslations(lang);
+const categoryList = getCategoryList(lang);
+---
+
+<nav class="flex flex-wrap items-center gap-2" aria-label="Category Filter">
+  <a
+    href={withLocale('/posts/', lang)}
+    class:list={[
+      'px-3.5 py-2 border text-xs font-mono uppercase tracking-wider transition-colors inline-flex items-center gap-2 surface-control',
+      activeCategory === 'all'
+        ? 'border-[var(--color-border-strong)] bg-[var(--color-foreground)] text-[var(--color-background)] font-semibold'
+        : 'border-[var(--color-border)] bg-[var(--color-card)] text-[var(--color-foreground)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]',
+    ]}
+  >
+    <span>{t('archive.allFilter')}</span>
+  </a>
+  {categoryList.map((cat) => (
+    <a
+      href={withLocale(`/category/${cat.slug}/`, lang)}
+      aria-current={activeCategory === cat.slug ? 'page' : undefined}
+      class:list={[
+        'px-3.5 py-2 border text-xs font-mono uppercase tracking-wider transition-colors inline-flex items-center gap-2 surface-control',
+        activeCategory === cat.slug
+          ? 'border-[var(--color-primary)] bg-[var(--color-primary)] text-[var(--color-primary-foreground)] font-semibold'
+          : 'border-[var(--color-border)] bg-[var(--color-card)] text-[var(--color-foreground)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]',
+      ]}
+    >
+      <span>{cat.name}</span>
+    </a>
+  ))}
+</nav>

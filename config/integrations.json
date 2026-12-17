@@ -1,0 +1,34 @@
+{
+  "search": {
+    "enabled": true,
+    "provider": "pagefind"
+  },
+  "adsense": {
+    "enabled": false,
+    "publisherId": "",
+    "verificationMode": "auto-ads"
+  },
+  "directory": {
+    "enabled": true,
+    "slug": "resources",
+    "navCode": "DIR",
+    "title": {
+      "en": "Official Resources"
+    },
+    "shortLabel": {
+      "en": "Resources"
+    },
+    "description": {
+      "en": "Official links for device checks, service claims, and phone transfers."
+    }
+  },
+  "comments": {
+    "enabled": false,
+    "provider": null
+  },
+  "analytics": {
+    "enabled": false,
+    "provider": null,
+    "id": ""
+  }
+}

@@ -1,0 +1,198 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site, pagesMeta, integrations, isValidAdSenseId } from '../lib/config';
+import {
+  useTranslations,
+  pickLocalized,
+  withLocale,
+  isChinese,
+  isTraditionalChinese,
+  type Lang,
+} from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const lastUpdated = pickLocalized(pagesMeta.lastUpdated, lang, '');
+const hostingRegion = pickLocalized(pagesMeta.hostingRegion, lang, 'global edge hosting providers');
+const adsActive = Boolean(integrations.adsense?.enabled && isValidAdSenseId(integrations.adsense?.publisherId || ''));
+const zhTW = isTraditionalChinese(lang);
+const zh = isChinese(lang);
+const desc = zhTW
+  ? `${site.name} 隱私政策：說明我們如何收集、使用與保護訪問資訊，以及 Cookie 與第三方廣告相關選擇。`
+  : zh
+    ? `${site.name} 隐私政策：说明我们如何收集、使用与保护访问信息，以及 Cookie 与第三方广告相关选择。`
+    : `${site.name} Privacy Policy explaining how visitor information, cookies, and third-party advertising services are handled.`;
+---
+
+<BaseLayout title={t('nav.privacy')} description={desc} lang={lang}>
+  <article class="max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
+    <nav class="font-mono text-xs uppercase tracking-wider mb-6 pb-4 border-b border-[var(--color-border)] flex items-center justify-between" aria-label="Breadcrumb">
+      <ol class="flex items-center space-x-2 text-[var(--color-muted-foreground)]">
+        <li>
+          <a href={withLocale('/', lang)} class="hover:text-[var(--color-primary)]">{t('nav.home')}</a>
+        </li>
+        <li aria-hidden="true">/</li>
+        <li class="text-[var(--color-foreground)] font-semibold">{t('nav.privacy')}</li>
+      </ol>
+      <span class="text-[var(--color-muted-foreground)]">LEGAL // PRIVACY</span>
+    </nav>
+
+    <header class="mb-10 pb-8 border-b-2 border-[var(--color-border-strong)]">
+      <div class="editorial-kicker mb-2.5">LEGAL GOVERNANCE</div>
+      <h1 class="font-editorial text-4xl sm:text-5xl font-bold text-[var(--color-foreground)] mb-3">
+        {t('nav.privacy')}
+      </h1>
+      {lastUpdated && (
+        <p class="font-mono text-xs text-[var(--color-muted-foreground)]">
+          {zhTW ? `最後更新：${lastUpdated}` : zh ? `最后更新：${lastUpdated}` : `Last updated: ${lastUpdated}`}
+        </p>
+      )}
+    </header>
+
+    <div class="prose max-w-3xl">
+      {zhTW ? (
+        <>
+          <p>
+            {site.name}（網址：{site.domain}）重視您的隱私。本隱私政策說明當您訪問本網站時，我們及合作服務提供商可能如何處理訪問資訊與 Cookie，以及您可以行使的隱私選擇。
+          </p>
+
+          <h2>1. 我們收集的資訊</h2>
+          <p>本網站為靜態資訊出版網站，不要求註冊帳號即可閱讀。當您訪問本站時，託管基礎設施與瀏覽器本地存儲可能涉及以下資訊：</p>
+          <ul>
+            <li>標準伺服器訪問日誌（例如 IP 位址、瀏覽器類型、作業系統、訪問時間、來源頁面及請求路徑），用於保障網站安全與穩定運作</li>
+            <li>瀏覽器本地偏好設置（例如亮色/暗色主題選擇，儲存在您的裝置 <code>localStorage</code> 中，不會主動上傳至本站伺服器）</li>
+            <li>當您主動發送電子郵件聯繫我們時所提供的姓名、郵箱與訊息內容</li>
+          </ul>
+
+          <h2>2. Cookie 與第三方廣告服務（Google AdSense）</h2>
+          <p>
+            {adsActive
+              ? '本網站使用 Google AdSense 展示廣告，以支持網站的獨立運作。'
+              : '本網站目前或未來可能透過 Google AdSense 等第三方廣告服務展示廣告，以支持網站運作。'}
+            第三方供應商（包括 Google）會使用 Cookie 根據用戶先前對本網站或其他網站的訪問記錄來投放廣告。
+          </p>
+          <ul>
+            <li>Google 對廣告 Cookie（含 DoubleClick Cookie）的使用使其及合作夥伴能依據您對本站及網路上其他網站的訪問提供相應廣告</li>
+            <li>您可前往 <a href="https://www.google.com/settings/ads" target="_blank" rel="noopener noreferrer">Google 廣告設定</a> 選擇停用個人化廣告</li>
+            <li>您亦可前往 <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener noreferrer">aboutads.info</a> 選擇停用部分第三方供應商用於個人化廣告的 Cookie</li>
+            <li>了解 Google 在使用其合作夥伴網站或應用程式時如何使用資料，請參閱 <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">Google 合作夥伴網站資料使用說明</a></li>
+          </ul>
+          <p>
+            若您位於歐洲經濟區（EEA）、英國或瑞士，當個人化廣告啟用時，網站將依適用法規透過經認證的同意管理機制徵詢您的偏好，您可隨時更改或撤回選擇。
+          </p>
+
+          <h2>3. 託管與資料傳輸</h2>
+          <p>本網站透過 {hostingRegion} 提供託管與內容分發服務，相關基礎設施日誌可能於跨境節點處理。</p>
+
+          <h2>4. 外部連結</h2>
+          <p>本站文章引用一手資料時包含指向外部網站的連結。外部網站的隱私做法由其自身政策規範，建議您在訪問時查閱其隱私聲明。</p>
+
+          <h2>5. 您的隱私權利</h2>
+          <p>依據您所在司法管轄區的適用資料保護法律（如 GDPR、CCPA），您可能有權請求查閱、更正、刪除或限制處理您主動提供給我們的個人資訊，或撤回廣告偏好同意。</p>
+
+          <h2>6. 兒童隱私</h2>
+          <p>本網站並非面向 13 歲以下（或當地法定年齡以下）的兒童，亦不會明知而收集兒童的個人識別資訊。</p>
+
+          <h2>7. 聯繫我們</h2>
+          <p>如對本隱私政策有任何疑問或請求，請來信至：<a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>。</p>
+        </>
+      ) : zh ? (
+        <>
+          <p>
+            {site.name}（网址：{site.domain}）重视您的隐私。本隐私政策说明当您访问本网站时，我们及合作服务提供商可能如何处理访问信息与 Cookie，以及您可以行使的隐私选择。
+          </p>
+
+          <h2>1. 我们收集的信息</h2>
+          <p>本网站为静态信息出版网站，无需注册账号即可阅读。当您访问本站时，托管基础设施与浏览器本地存储可能涉及以下信息：</p>
+          <ul>
+            <li>标准服务器访问日志（例如 IP 地址、浏览器类型、操作系统、访问时间、来源页面及请求路径），用于保障网站安全与稳定运行</li>
+            <li>浏览器本地偏好设置（例如亮色/暗色主题选择，保存在您的设备 <code>localStorage</code> 中，不会主动上传至本站服务器）</li>
+            <li>当您主动发送电子邮件联系我们时所提供的姓名、邮箱与消息内容</li>
+          </ul>
+
+          <h2>2. Cookie 与第三方广告服务（Google AdSense）</h2>
+          <p>
+            {adsActive
+              ? '本网站使用 Google AdSense 展示广告，以支持网站的独立运营。'
+              : '本网站目前或未来可能通过 Google AdSense 等第三方广告服务展示广告，以支持网站运营。'}
+            第三方供应商（包括 Google）会使用 Cookie 根据用户先前对本网站或其他网站的访问记录来投放广告。
+          </p>
+          <ul>
+            <li>Google 对广告 Cookie（含 DoubleClick Cookie）的使用使其及合作伙伴能依据您对本站及网络上其他网站的访问提供相应广告</li>
+            <li>您可前往 <a href="https://www.google.com/settings/ads" target="_blank" rel="noopener noreferrer">Google 广告设置</a> 选择停用个性化广告</li>
+            <li>您也可前往 <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener noreferrer">aboutads.info</a> 选择停用部分第三方供应商用于个性化广告的 Cookie</li>
+            <li>了解 Google 在使用其合作伙伴网站或应用时如何使用数据，请参阅 <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">Google 合作伙伴网站数据使用说明</a></li>
+          </ul>
+          <p>
+            若您位于欧洲经济区（EEA）、英国或瑞士，当个性化广告启用时，网站将依适用法规通过经认证的同意管理机制征询您的偏好，您可随时更改或撤回选择。
+          </p>
+
+          <h2>3. 托管与数据传输</h2>
+          <p>本网站通过 {hostingRegion} 提供托管与内容分发服务，相关基础设施日志可能在跨境节点处理。</p>
+
+          <h2>4. 外部链接</h2>
+          <p>本站文章引用一手资料时包含指向外部网站的链接。外部网站的隐私做法由其自身政策规范，建议您在访问时查阅其隐私声明。</p>
+
+          <h2>5. 您的隐私权利</h2>
+          <p>依据您所在司法管辖区的适用数据保护法律（如 GDPR、CCPA），您可能有权请求查阅、更正、删除或限制处理您主动提供给我们的个人信息，或撤回广告偏好同意。</p>
+
+          <h2>6. 儿童隐私</h2>
+          <p>本网站并非面向 13 岁以下（或当地法定年龄以下）的儿童，亦不会明知而收集儿童的个人识别信息。</p>
+
+          <h2>7. 联系我们</h2>
+          <p>如对本隐私政策有任何疑问或请求，请来信至：<a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>。</p>
+        </>
+      ) : (
+        <>
+          <p>
+            {site.name} ({site.domain}) respects your privacy. This Privacy Policy describes what information is processed when you visit our website, how cookies and third-party advertising services work, and what choices you have.
+          </p>
+
+          <h2>1. Information We Process</h2>
+          <p>Our website is a static publication and does not require user registration to read. Visiting the site involves:</p>
+          <ul>
+            <li><strong>Standard Infrastructure Logs:</strong> Hosting and CDN providers may process technical request metadata (such as IP address, browser user-agent, operating system, timestamp, requested URL, and referrer) to deliver pages securely and prevent abuse.</li>
+            <li><strong>Local Preferences:</strong> Display settings such as light/dark theme preference are stored locally in your browser's <code>localStorage</code> and are not transmitted to us.</li>
+            <li><strong>Web Fonts:</strong> Your browser may request font styles and files from Google Fonts to display the publication’s typography.</li>
+            <li><strong>Direct Correspondence:</strong> If you email us with feedback or correction requests, we use your email address and message solely to review and respond to your inquiry.</li>
+          </ul>
+
+          <h2>2. Cookies &amp; Third-Party Advertising (Google AdSense)</h2>
+          <p>
+            {adsActive
+              ? "We use Google AdSense to display advertisements. Google and other third-party vendors may use advertising cookies based on visits to this site or other sites."
+              : "Advertising is disabled. If the site enables Google AdSense, Google and other third-party vendors may use advertising cookies based on visits to this site or other sites."}
+          </p>
+          <ul>
+            <li>Google's use of advertising cookies enables it and its partners to serve ads based on your visits to this site and/or other sites on the Internet.</li>
+            <li>You may opt out of personalized advertising by visiting <a href="https://www.google.com/settings/ads" target="_blank" rel="noopener noreferrer">Google Ads Settings</a>.</li>
+            <li>You can also opt out of some third-party vendors' uses of cookies for personalized advertising at <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener noreferrer">aboutads.info</a>.</li>
+            <li>To learn more about how Google uses data when you use partner sites, visit <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">How Google uses information from sites or apps that use our services</a>.</li>
+          </ul>
+          <p>
+            Where required by regional privacy frameworks (including visitors in the EEA, UK, and Switzerland), consent preferences for personalized advertising are managed through a Google-certified Consent Management Platform (CMP) when advertising is active.
+          </p>
+
+          <h2>3. Hosting &amp; International Transfers</h2>
+          <p>{hostingRegion}</p>
+
+          <h2>4. External Links</h2>
+          <p>Articles link to external documentation, primary sources, and third-party services. We are not responsible for the privacy practices of external sites and encourage you to review their respective policies.</p>
+
+          <h2>5. Your Privacy Rights</h2>
+          <p>Depending on applicable laws in your jurisdiction (such as GDPR or CCPA), you may request access to, correction of, or deletion of personal information you have directly emailed to us, and you can manage or disable cookies through your browser settings.</p>
+
+          <h2>6. Children's Privacy</h2>
+          <p>This site is not directed to children under 13 (or the minimum age required by local law), and we do not knowingly collect personal information from children.</p>
+
+          <h2>7. Contact</h2>
+          {site.contactEmail ? <p>For privacy questions or requests, email <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>.</p> : <p>The public contact address will be available at launch.</p>}
+        </>
+      )}
+    </div>
+  </article>
+</BaseLayout>

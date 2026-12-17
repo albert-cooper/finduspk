@@ -1,0 +1,14 @@
+---
+import AuthorView from '../../views/AuthorView.astro';
+import { getAuthorProfiles } from '../../lib/authors';
+
+export function getStaticPaths() {
+  return getAuthorProfiles().map((profile) => ({
+    params: { slug: profile.slug },
+  }));
+}
+
+const { slug } = Astro.params;
+---
+
+<AuthorView lang="en" slug={slug!} />

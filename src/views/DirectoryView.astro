@@ -1,0 +1,55 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { integrations, directoryData } from '../lib/config';
+import { getArticleSlug, getPostsByLang } from '../lib/posts';
+import { useTranslations, pickLocalized, withLocale, type Lang } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const pageTitle = pickLocalized(integrations.directory.title, lang, 'Tools Directory');
+const description = pickLocalized(integrations.directory.description, lang, '');
+const publishedSlugs = new Set((await getPostsByLang(lang)).map((post) => getArticleSlug(post.slug)));
+---
+
+<BaseLayout title={pageTitle} description={description} lang={lang}>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
+    <nav aria-label="Breadcrumb" class="mb-8 pb-4 border-b border-[var(--color-border)] text-sm">
+      <ol class="flex gap-3">
+        <li><a href={withLocale('/', lang)} class="hover:underline">{t('nav.home')}</a></li>
+        <li aria-hidden="true">/</li>
+        <li aria-current="page">{pageTitle}</li>
+      </ol>
+    </nav>
+    <header class="mb-12 pb-8 border-b-2 border-[var(--color-border-strong)]">
+      <h1 class="font-editorial text-4xl sm:text-5xl mb-3">{pageTitle}</h1>
+      <p class="text-base sm:text-lg text-[var(--color-muted-foreground)] max-w-2xl leading-relaxed">{description}</p>
+    </header>
+    <div class="space-y-12">
+      {directoryData.map((section) => (
+        <section aria-labelledby={`section-${section.id}`}>
+          <h2 id={`section-${section.id}`} class="font-editorial text-2xl mb-2">{pickLocalized(section.name, lang, section.id)}</h2>
+          <p class="mb-5 text-[var(--color-muted-foreground)]">{pickLocalized(section.description, lang, '')}</p>
+          <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {section.items.map((item) => (
+              <li class="surface-card flex flex-col gap-3 p-5 bg-[var(--color-card)] border border-[var(--color-border)]">
+                <h3 class="text-xl" translate="no">{item.name}</h3>
+                <p class="text-sm leading-relaxed text-[var(--color-muted-foreground)]">{item.description}</p>
+                {item.checkedOn && <p class="text-xs text-[var(--color-muted-foreground)]">Link checked <time datetime={item.checkedOn}>{item.checkedOn}</time></p>}
+                <div class="flex flex-wrap gap-x-4 gap-y-2 mt-auto pt-2 text-sm">
+                  <a class="underline underline-offset-4 hover:text-[var(--color-primary)]" href={item.url} aria-label={`${item.name} official documentation`}>Official documentation</a>
+                  {item.articleSlug && item.articleLabel && publishedSlugs.has(item.articleSlug) && (
+                    <a class="underline underline-offset-4 hover:text-[var(--color-primary)]" href={withLocale(`/posts/${item.articleSlug}/`, lang)}>{item.articleLabel}</a>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  </div>
+</BaseLayout>

@@ -1,0 +1,38 @@
+<button
+  id="back-to-top"
+  type="button"
+  class="fixed bottom-6 right-6 z-40 h-10 w-10 inline-flex items-center justify-center border border-[var(--color-border-strong)] bg-[var(--color-card)] text-[var(--color-foreground)] shadow-md opacity-0 invisible transition-[opacity,visibility,background-color,border-color,color] duration-300 hover:bg-[var(--color-primary)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary-foreground)] cursor-pointer surface-control"
+  aria-label="Back to top"
+>
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    class="h-4 w-4"
+    fill="none"
+    viewBox="0 0 24 24"
+    stroke="currentColor"
+    stroke-width="2"
+    aria-hidden="true"
+  >
+    <path stroke-linecap="square" stroke-linejoin="miter" d="M5 15l7-7 7 7" />
+  </svg>
+</button>
+
+<script>
+  const btn = document.getElementById('back-to-top');
+  if (btn) {
+    window.addEventListener(
+      'scroll',
+      () => {
+        const show = window.scrollY > 360;
+        btn.classList.toggle('opacity-100', show);
+        btn.classList.toggle('visible', show);
+        btn.classList.toggle('opacity-0', !show);
+        btn.classList.toggle('invisible', !show);
+      },
+      { passive: true }
+    );
+    btn.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }
+</script>

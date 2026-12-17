@@ -1,0 +1,410 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { site } from '../lib/config';
+import {
+  getLangFromUrl,
+  getLocaleTag,
+  getCategoryName,
+  pickLocalized,
+  useTranslations,
+  withLocale,
+  isChinese,
+  type Lang,
+} from '../lib/i18n';
+import {
+  getRelatedPosts,
+  getAdjacentPosts,
+  getArticleSlug,
+  getAvailableLocalesForPost,
+  formatDisplayDate,
+  toIsoDate,
+} from '../lib/posts';
+import { getAuthorHref, getAuthorProfileByName } from '../lib/authors';
+import { getLinkedPostTags } from '../lib/tags';
+import ShareButtons from '../components/ShareButtons.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  pubDate: Date | string;
+  updatedDate?: string;
+  author: string;
+  category: string;
+  coverImage: ImageMetadata;
+  coverImageAlt: string;
+  tags: string[];
+  lang?: Lang;
+  slug: string;
+}
+
+const {
+  title,
+  description,
+  pubDate,
+  updatedDate,
+  author,
+  category,
+  coverImage,
+  coverImageAlt,
+  tags,
+  slug,
+} = Astro.props;
+
+const lang = Astro.props.lang || getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+const articleSlug = getArticleSlug(slug);
+const categoryName = getCategoryName(category, lang);
+const authorProfile = getAuthorProfileByName(author);
+const authorDisplayName = authorProfile ? pickLocalized(authorProfile.name, lang, author) : author;
+const authorRole = authorProfile
+  ? pickLocalized(authorProfile.role, lang, '')
+  : isChinese(lang)
+    ? `${site.name} 撰稿人`
+    : `${site.name} Contributor`;
+const authorBio = authorProfile ? pickLocalized(authorProfile.bio, lang, '') : '';
+const authorHref = getAuthorHref(lang, author);
+const linkedTags = await getLinkedPostTags(lang, tags);
+const alternateUrls = await getAvailableLocalesForPost(articleSlug);
+
+const pubIso = toIsoDate(pubDate);
+const modIso = updatedDate ? toIsoDate(updatedDate) : pubIso;
+
+const relatedPosts = await getRelatedPosts(
+  lang,
+  { slug, data: { tags, category, pubDate, author } },
+  3
+);
+const { prev, next } = await getAdjacentPosts(lang, slug, category);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: title,
+  description,
+  image: new URL(coverImage.src, Astro.site).toString(),
+  datePublished: pubIso,
+  dateModified: modIso,
+  author: {
+    '@type': authorProfile ? 'Organization' : 'Person',
+    name: authorDisplayName,
+    url: new URL(authorHref, Astro.site).toString(),
+  },
+  publisher: {
+    '@type': 'Organization',
+    name: site.name,
+    logo: {
+      '@type': 'ImageObject',
+      url: new URL(site.logo.light, Astro.site).toString(),
+    },
+  },
+  mainEntityOfPage: {
+    '@type': 'WebPage',
+    '@id': Astro.url.toString(),
+  },
+  keywords: tags.join(', '),
+  articleSection: categoryName,
+  inLanguage: getLocaleTag(lang),
+};
+
+const breadcrumbJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    {
+      '@type': 'ListItem',
+      position: 1,
+      name: t('nav.home'),
+      item: new URL(withLocale('/', lang), Astro.site).toString(),
+    },
+    {
+      '@type': 'ListItem',
+      position: 2,
+      name: categoryName,
+      item: new URL(withLocale(`/category/${category}/`, lang), Astro.site).toString(),
+    },
+    {
+      '@type': 'ListItem',
+      position: 3,
+      name: title,
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  image={coverImage.src}
+  article={true}
+  publishedTime={pubIso}
+  modifiedTime={updatedDate ? modIso : undefined}
+  author={authorDisplayName}
+  lang={lang}
+  alternateUrls={alternateUrls}
+>
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  <script type="application/ld+json" set:html={JSON.stringify(breadcrumbJsonLd)} />
+
+  <div aria-hidden="true" class="fixed top-0 left-0 right-0 z-[60] h-[2px] pointer-events-none motion-reduce:hidden">
+    <div id="reading-progress" class="h-full origin-left bg-[var(--color-primary)]" style="transform: scaleX(0)"></div>
+  </div>
+
+  <article class="max-w-7xl mx-auto px-4 sm:px-6 pt-8 pb-16" data-pagefind-body>
+    <nav class="font-mono text-xs uppercase tracking-wider mb-6 pb-4 border-b border-[var(--color-border)] flex flex-wrap items-center justify-between gap-2" aria-label="Breadcrumb">
+      <ol class="flex items-center gap-2 text-[var(--color-muted-foreground)]">
+        <li>
+          <a href={withLocale('/', lang)} class="hover:text-[var(--color-primary)] transition-colors">
+            {t('nav.home')}
+          </a>
+        </li>
+        <li aria-hidden="true">/</li>
+        <li>
+          <a href={withLocale(`/category/${category}/`, lang)} class="text-[var(--color-primary)] font-semibold hover:underline">
+            {categoryName}
+          </a>
+        </li>
+        <li aria-hidden="true" class="hidden sm:inline">/</li>
+        <li class="hidden sm:inline text-[var(--color-foreground)] truncate max-w-[260px] md:max-w-[420px]">
+          {title}
+        </li>
+      </ol>
+      <span class="text-[11px] text-[var(--color-muted-foreground)]">
+        DISPATCH // {formatDisplayDate(pubDate)}
+      </span>
+    </nav>
+
+    <header class="max-w-4xl mb-8 sm:mb-10">
+      <div class="mb-4">
+        <a href={withLocale(`/category/${category}/`, lang)} class="category-badge hover:opacity-90">
+          {categoryName}
+        </a>
+      </div>
+
+      <h1 class="font-editorial text-3xl sm:text-4xl md:text-5xl lg:text-[48px] font-bold text-[var(--color-foreground)] leading-[1.15] tracking-tight mb-5">
+        {title}
+      </h1>
+
+      <p class="text-lg sm:text-xl text-[var(--color-muted-foreground)] leading-relaxed mb-6">
+        {description}
+      </p>
+
+      <div class="py-3.5 border-t border-b border-[var(--color-border)] flex flex-wrap items-center justify-between gap-4 font-mono text-xs">
+        <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
+          <div>
+            <span class="text-[var(--color-muted-foreground)] uppercase">{t('article.author')}: </span>
+            <a href={authorHref} class="text-[var(--color-foreground)] font-semibold hover:text-[var(--color-primary)] underline underline-offset-4">
+              {authorDisplayName}
+            </a>
+          </div>
+          <div>
+            <span class="text-[var(--color-muted-foreground)] uppercase">{t('article.publishedOn')}: </span>
+            <time datetime={pubIso} class="text-[var(--color-foreground)]">{formatDisplayDate(pubDate)}</time>
+          </div>
+          {updatedDate && (
+            <div>
+              <span class="text-[var(--color-muted-foreground)] uppercase">{t('article.updatedOn')}: </span>
+              <time datetime={modIso} class="text-[var(--color-primary)] font-semibold">{formatDisplayDate(updatedDate)}</time>
+            </div>
+          )}
+        </div>
+      </div>
+    </header>
+
+    <figure class="mb-10 sm:mb-12 border border-[var(--color-border)] bg-[var(--color-surface)] surface-card overflow-hidden">
+      <Image
+        src={coverImage}
+        alt={coverImageAlt}
+        class="w-full h-auto object-cover aspect-[16/9] max-h-[580px]"
+        widths={[720, 960, 1280]}
+        sizes="(min-width: 1280px) 76rem, 100vw"
+        quality={76}
+        format="webp"
+        layout="constrained"
+        priority
+      />
+    </figure>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+      <div class="lg:col-span-8 min-w-0">
+        <div class="prose max-w-[68ch]">
+          <slot />
+        </div>
+
+        {linkedTags.length > 0 && (
+          <footer class="mt-12 pt-6 border-t border-[var(--color-border)]">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-mono text-xs uppercase tracking-wider text-[var(--color-muted-foreground)] mr-2">
+                {t('article.tags')} //
+              </span>
+              {linkedTags.map((tag) =>
+                tag.href ? (
+                  <a
+                    href={tag.href}
+                    class="px-3 py-1 font-mono text-xs border border-[var(--color-border)] bg-[var(--color-card)] text-[var(--color-foreground)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] transition-colors surface-control"
+                  >
+                    #{tag.label}
+                  </a>
+                ) : (
+                  <span class="px-3 py-1 font-mono text-xs border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-muted-foreground)] surface-control">
+                    #{tag.label}
+                  </span>
+                )
+              )}
+            </div>
+          </footer>
+        )}
+
+        <ShareButtons url={Astro.url.toString()} title={title} lang={lang} />
+      </div>
+
+      <aside class="lg:col-span-4 lg:sticky lg:top-24 space-y-6" data-pagefind-ignore>
+        <div class="border border-[var(--color-border)] bg-[var(--color-card)] border-t-2 border-t-[var(--color-border-strong)] p-6 surface-card">
+          <div class="editorial-kicker mb-3">
+            {t('article.provenanceTitle')}
+          </div>
+          <h2 class="font-editorial text-xl font-bold text-[var(--color-foreground)]">
+            <a href={authorHref} class="hover:text-[var(--color-primary)] transition-colors">
+              {authorDisplayName}
+            </a>
+          </h2>
+          {authorRole && (
+            <p class="mt-1 font-mono text-xs text-[var(--color-muted-foreground)] uppercase tracking-wider">
+              {authorRole}
+            </p>
+          )}
+          {authorBio && (
+            <p class="mt-4 text-sm text-[var(--color-muted-foreground)] leading-relaxed">
+              {authorBio}
+            </p>
+          )}
+
+          <div class="mt-6 pt-4 border-t border-[var(--color-border)] space-y-2.5 font-mono text-xs uppercase tracking-wider">
+            <a href={authorHref} class="flex items-center justify-between text-[var(--color-foreground)] hover:text-[var(--color-primary)] transition-colors">
+              <span>{t('article.viewAuthor')}</span>
+              <span class="text-[var(--color-primary)]">→</span>
+            </a>
+            <a href={withLocale('/editorial/', lang)} class="flex items-center justify-between text-[var(--color-foreground)] hover:text-[var(--color-primary)] transition-colors">
+              <span>{t('nav.editorial')}</span>
+              <span class="text-[var(--color-primary)]">→</span>
+            </a>
+            <a href={withLocale('/methodology/', lang)} class="flex items-center justify-between text-[var(--color-foreground)] hover:text-[var(--color-primary)] transition-colors">
+              <span>{t('nav.methodology')}</span>
+              <span class="text-[var(--color-primary)]">→</span>
+            </a>
+            <a href={withLocale('/contact/', lang)} class="flex items-center justify-between text-[var(--color-foreground)] hover:text-[var(--color-primary)] transition-colors">
+              <span>{t('nav.contact')}</span>
+              <span class="text-[var(--color-primary)]">→</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="border border-[var(--color-border)] bg-[var(--color-surface)] p-6 surface-card">
+          <div class="font-mono text-[11px] uppercase tracking-widest text-[var(--color-muted-foreground)] mb-2">
+            DESK // {categoryName}
+          </div>
+          <a
+            href={withLocale(`/category/${category}/`, lang)}
+            class="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--color-primary)] hover:underline inline-flex items-center gap-1.5 mt-2"
+          >
+            <span>{t('article.moreInCategory').replace('{category}', categoryName)}</span>
+            <span>→</span>
+          </a>
+        </div>
+      </aside>
+    </div>
+
+    {(prev || next) && (
+      <nav class="mt-16 pt-8 border-t-2 border-[var(--color-border-strong)]" aria-label="Adjacent Articles" data-pagefind-ignore>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {prev ? (
+            <a
+              href={withLocale(`/posts/${getArticleSlug(prev.slug)}/`, lang)}
+              class="p-6 border border-[var(--color-border)] bg-[var(--color-card)] hover:border-[var(--color-border-strong)] transition-colors group flex flex-col justify-between surface-card"
+            >
+              <span class="font-mono text-xs text-[var(--color-muted-foreground)] uppercase tracking-wider mb-2 inline-flex items-center gap-2">
+                <span class="text-[var(--color-primary)]">←</span>
+                <span>{t('article.previous')}</span>
+              </span>
+              <h3 class="font-editorial text-lg font-bold text-[var(--color-foreground)] group-hover:text-[var(--color-primary)] transition-colors line-clamp-2">
+                {prev.data.title}
+              </h3>
+            </a>
+          ) : (
+            <div class="hidden md:block" />
+          )}
+          {next ? (
+            <a
+              href={withLocale(`/posts/${getArticleSlug(next.slug)}/`, lang)}
+              class="p-6 border border-[var(--color-border)] bg-[var(--color-card)] hover:border-[var(--color-border-strong)] transition-colors group flex flex-col justify-between md:text-right surface-card"
+            >
+              <span class="font-mono text-xs text-[var(--color-muted-foreground)] uppercase tracking-wider mb-2 inline-flex items-center md:justify-end gap-2">
+                <span>{t('article.next')}</span>
+                <span class="text-[var(--color-primary)]">→</span>
+              </span>
+              <h3 class="font-editorial text-lg font-bold text-[var(--color-foreground)] group-hover:text-[var(--color-primary)] transition-colors line-clamp-2">
+                {next.data.title}
+              </h3>
+            </a>
+          ) : (
+            <div class="hidden md:block" />
+          )}
+        </div>
+      </nav>
+    )}
+
+    {relatedPosts.length > 0 && (
+      <section class="mt-16 section-rule" data-pagefind-ignore>
+        <div class="mb-6">
+          <div class="editorial-kicker mb-1.5">{t('article.furtherReading')}</div>
+          <h2 class="font-editorial text-2xl font-bold text-[var(--color-foreground)]">
+            {t('article.relatedPosts')}
+          </h2>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {relatedPosts.map((post, idx) => (
+            <a
+              href={withLocale(`/posts/${getArticleSlug(post.slug)}/`, lang)}
+              class="group p-6 border border-[var(--color-border)] bg-[var(--color-card)] hover:border-[var(--color-border-strong)] transition-colors flex flex-col justify-between surface-card"
+            >
+              <div>
+                <div class="flex items-center justify-between font-mono text-xs text-[var(--color-muted-foreground)] mb-3">
+                  <span class="text-[var(--color-primary)] font-semibold">0{idx + 1}</span>
+                  <time datetime={toIsoDate(post.data.pubDate)}>
+                    {formatDisplayDate(post.data.pubDate)}
+                  </time>
+                </div>
+                <h3 class="font-editorial text-lg font-bold mb-2.5 text-[var(--color-foreground)] group-hover:text-[var(--color-primary)] transition-colors line-clamp-2">
+                  {post.data.title}
+                </h3>
+                <p class="text-sm text-[var(--color-muted-foreground)] line-clamp-2 leading-relaxed mb-4">
+                  {post.data.description}
+                </p>
+              </div>
+              <span class="font-mono text-[11px] uppercase tracking-wider text-[var(--color-foreground)] group-hover:text-[var(--color-primary)]">
+                {t('article.readMore')} →
+              </span>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+  </article>
+
+  <script>
+    const progressBar = document.getElementById('reading-progress');
+    if (progressBar && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      window.addEventListener(
+        'scroll',
+        () => {
+          const scrollTop = window.scrollY;
+          const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+          const progress = docHeight > 0 ? Math.min(1, Math.max(0, scrollTop / docHeight)) : 0;
+          progressBar.style.transform = `scaleX(${progress})`;
+        },
+        { passive: true }
+      );
+    }
+  </script>
+</BaseLayout>

@@ -1,0 +1,100 @@
+{
+  "design_system": {
+    "project_name": "Find US PK",
+    "category": "Digital Products/Downloads",
+    "pattern": {
+      "name": "Funnel (3-Step Conversion)",
+      "sections": "Hero > Step 1 (problem) > Step 2 (solution) > Step 3 (action) > CTA progression",
+      "cta_placement": "Each step: mini-CTA. Final: main CTA",
+      "color_strategy": "Step colors: 1 (Red/Problem), 2 (Orange/Process), 3 (Green/Solution). CTA: Brand color",
+      "conversion": "Progressive disclosure. Show only essential info per step. Use progress indicators. Multiple CTAs."
+    },
+    "style": {
+      "id": "vibrant-and-block-based",
+      "name": "Vibrant & Block-based",
+      "type": "General",
+      "effects": "Large sections (48px+ gaps), animated patterns, bold hover (color shift), scroll-snap, large type (32px+), 200-300ms",
+      "keywords": "Bold, energetic, playful, block layout, geometric shapes, high color contrast, duotone, modern, energetic",
+      "best_for": "Startups, creative agencies, gaming, social media, youth-focused, entertainment, consumer",
+      "performance": "cost:low|drivers:none",
+      "accessibility": "risk:conditional|requires:contrast-text-4.5,keyboard,visible-focus,reduced-motion",
+      "light_mode": "supported",
+      "dark_mode": "supported"
+    },
+    "colors": {
+      "primary": "#6366F1",
+      "on_primary": "#000000",
+      "secondary": "#818CF8",
+      "on_secondary": "#0F172A",
+      "accent": "#16A34A",
+      "on_accent": "#000000",
+      "background": "#EEF2FF",
+      "foreground": "#312E81",
+      "card": "#FFFFFF",
+      "card_foreground": "#312E81",
+      "muted": "#EBEFF9",
+      "muted_foreground": "#475569",
+      "border": "#C7D2FE",
+      "destructive": "#DC2626",
+      "on_destructive": "#FFFFFF",
+      "ring": "#6366F1",
+      "notes": "Digital indigo + buy green [Accent adjusted from #22C55E]",
+      "cta": "#16A34A",
+      "text": "#312E81",
+      "on_cta": "#000000"
+    },
+    "typography": {
+      "heading": "Rubik",
+      "body": "Nunito Sans",
+      "mood": "ecommerce, clean, shopping, product, retail, conversion",
+      "best_for": "E-commerce, online stores, product pages, retail, shopping",
+      "google_fonts_url": "https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@300;400;500;600;700&family=Rubik:wght@300;400;500;600;700&display=swap",
+      "css_import": "@import url('https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@300;400;500;600;700&family=Rubik:wght@300;400;500;600;700&display=swap');"
+    },
+    "key_effects": "Large sections (48px+ gaps), animated patterns, bold hover (color shift), scroll-snap, large type (32px+), 200-300ms",
+    "anti_patterns": "No preview + Slow delivery",
+    "decision_rules": {
+      "must_have": [
+        "constraint:product-preview",
+        "constraint:instant-delivery"
+      ]
+    },
+    "activated_rules": [
+      {
+        "condition": "must_have",
+        "actions": [
+          "constraint:product-preview",
+          "constraint:instant-delivery"
+        ]
+      }
+    ],
+    "constraints": [
+      "product-preview",
+      "instant-delivery"
+    ],
+    "reasoning_default": false,
+    "source_identities": {
+      "product": "Digital Products/Downloads",
+      "reasoning": "Digital Products/Downloads",
+      "style": "vibrant-and-block-based",
+      "color": "Digital Products/Downloads",
+      "typography": "E-commerce Clean",
+      "landing": "Funnel (3-Step Conversion)"
+    },
+    "source_derivations": {
+      "color_mode": null
+    },
+    "severity": "HIGH",
+    "dials": {
+      "variance": null,
+      "variance_label": null,
+      "motion": null,
+      "motion_label": null,
+      "density": null,
+      "density_label": null
+    },
+    "motion_snippet": {},
+    "spacing_scale": null
+  },
+  "persistence": null
+}

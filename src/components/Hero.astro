@@ -1,0 +1,205 @@
+---
+import { Image } from 'astro:assets';
+import { integrations } from '../lib/config';
+import {
+  useTranslations,
+  getCategoryList,
+  getCategoryName,
+  pickLocalized,
+  withLocale,
+  type Lang,
+} from '../lib/i18n';
+import { getArticleSlug, formatDisplayDate, toIsoDate, type Post } from '../lib/posts';
+
+interface Props {
+  title: string;
+  description: string;
+  lang: Lang;
+  featuredPosts?: Post[];
+}
+
+const { title, description, lang, featuredPosts = [] } = Astro.props;
+const t = useTranslations(lang);
+const categoryList = getCategoryList(lang);
+
+const leadPost = featuredPosts[0];
+const secondaryPosts = featuredPosts.slice(1, 4);
+const directoryEnabled = Boolean(integrations.directory?.enabled);
+const directorySlug = integrations.directory?.slug || 'directory';
+const directoryLabel = pickLocalized(integrations.directory?.shortLabel, lang, 'Directory');
+---
+
+<section class="pt-6 pb-12 sm:pt-10 sm:pb-16">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6">
+    <div class="pb-6 mb-8 border-b-2 border-[var(--color-border-strong)] flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+      <div class="max-w-3xl">
+        <h1 class="font-editorial text-3xl sm:text-5xl lg:text-[50px] font-bold tracking-tight text-[var(--color-foreground)] leading-[1.12]">
+          {title}
+        </h1>
+      </div>
+      <div class="lg:max-w-md flex flex-col justify-between gap-4">
+        <p class="text-sm sm:text-base text-[var(--color-muted-foreground)] leading-relaxed">
+          {description}
+        </p>
+      </div>
+    </div>
+
+    {leadPost && (
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-0 border border-[var(--color-border)] bg-[var(--color-card)] surface-card overflow-hidden">
+        <article
+          class:list={[
+            'group flex flex-col justify-between',
+            secondaryPosts.length > 0
+              ? 'lg:col-span-7 lg:border-r border-[var(--color-border)]'
+              : 'lg:col-span-12',
+          ]}
+        >
+          <a
+            href={withLocale(`/posts/${getArticleSlug(leadPost.slug)}/`, lang)}
+            class:list={[
+              'block h-full flex flex-col',
+              secondaryPosts.length === 0 && 'lg:grid lg:grid-cols-12',
+            ]}
+          >
+            <div
+              class:list={[
+                'relative aspect-[16/10] overflow-hidden bg-[var(--color-surface)] border-b border-[var(--color-border)]',
+                secondaryPosts.length === 0 && 'lg:col-span-7 lg:border-b-0 lg:border-r lg:aspect-auto',
+              ]}
+            >
+              <Image
+                src={leadPost.data.coverImage}
+                alt=""
+                class="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.02]"
+                widths={[540, 780, 1080, 1280]}
+                sizes="(min-width: 1024px) 46rem, 100vw"
+                quality={76}
+                format="webp"
+                layout="constrained"
+                priority
+              />
+              <div class="absolute top-4 left-4">
+                <span class="category-badge">
+                  {getCategoryName(leadPost.data.category, lang)}
+                </span>
+              </div>
+            </div>
+
+            <div
+              class:list={[
+                'p-6 sm:p-8 flex-1 flex flex-col justify-between',
+                secondaryPosts.length === 0 && 'lg:col-span-5',
+              ]}
+            >
+              <div>
+                <div class="flex items-center gap-3 font-mono text-xs text-[var(--color-muted-foreground)] mb-3">
+                  <span class="text-[var(--color-primary)] font-semibold">{t('home.leadStory')}</span>
+                  <span>/</span>
+                  <time datetime={toIsoDate(leadPost.data.pubDate)}>{formatDisplayDate(leadPost.data.pubDate)}</time>
+                </div>
+                <h2 class="font-editorial text-2xl sm:text-3xl lg:text-[32px] font-bold text-[var(--color-foreground)] group-hover:text-[var(--color-primary)] transition-colors leading-[1.2] mb-4">
+                  {leadPost.data.title}
+                </h2>
+                <p class="text-[var(--color-muted-foreground)] text-base leading-relaxed line-clamp-3 mb-6">
+                  {leadPost.data.description}
+                </p>
+              </div>
+
+              <div class="pt-4 border-t border-[var(--color-border)] flex items-center justify-between font-mono text-xs uppercase tracking-wider">
+                <span class="font-semibold text-[var(--color-foreground)] group-hover:text-[var(--color-primary)] transition-colors">
+                  {t('article.readMore')}
+                </span>
+                <span class="text-[var(--color-primary)] transform transition-transform duration-200 group-hover:translate-x-1">
+                  →
+                </span>
+              </div>
+            </div>
+          </a>
+        </article>
+
+        {secondaryPosts.length > 0 && (
+          <div class="lg:col-span-5 flex flex-col justify-between divide-y divide-[var(--color-border)]">
+            <div class="px-6 py-3.5 bg-[var(--color-surface)] flex items-center justify-between font-mono text-xs uppercase tracking-widest text-[var(--color-foreground)]">
+              <span class="flex items-center gap-2 font-semibold">
+                <span class="w-1.5 h-1.5 bg-[var(--color-primary)]"></span>
+                {t('home.featured')}
+              </span>
+            </div>
+
+            {secondaryPosts.map((post) => (
+              <article class="group flex-1 flex flex-col justify-center">
+                <a
+                  href={withLocale(`/posts/${getArticleSlug(post.slug)}/`, lang)}
+                  class="p-6 sm:px-7 sm:py-6 flex gap-4 sm:gap-5 items-start hover:bg-[var(--color-surface)]/50 transition-colors h-full"
+                >
+                  <div class="flex-1 min-w-0">
+                    <div class="flex items-center gap-2.5 font-mono text-[11px] mb-2">
+                      <span class="uppercase tracking-wider text-[var(--color-foreground)] font-medium truncate">
+                        {getCategoryName(post.data.category, lang)}
+                      </span>
+                      <span class="text-[var(--color-muted-foreground)] ml-auto shrink-0">
+                        {formatDisplayDate(post.data.pubDate)}
+                      </span>
+                    </div>
+                    <h3 class="font-editorial text-lg sm:text-xl font-bold text-[var(--color-foreground)] group-hover:text-[var(--color-primary)] transition-colors leading-snug line-clamp-2 mb-2">
+                      {post.data.title}
+                    </h3>
+                    <p class="text-xs sm:text-sm text-[var(--color-muted-foreground)] line-clamp-2 leading-relaxed">
+                      {post.data.description}
+                    </p>
+                  </div>
+                  <div class="w-16 h-16 sm:w-28 sm:h-24 shrink-0 overflow-hidden border border-[var(--color-border)] bg-[var(--color-surface)] surface-control">
+                    <Image
+                      src={post.data.coverImage}
+                      alt=""
+                      class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      widths={[160, 240]}
+                      sizes="7rem"
+                      quality={70}
+                      format="webp"
+                      layout="constrained"
+                    />
+                  </div>
+                </a>
+              </article>
+            ))}
+
+            <div class="p-5 sm:px-7 bg-[var(--color-surface)]/40 flex flex-wrap items-center justify-between gap-3">
+              <a
+                href={withLocale('/posts/', lang)}
+                class="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--color-foreground)] hover:text-[var(--color-primary)] transition-colors inline-flex items-center gap-1.5"
+              >
+                <span>{t('home.browseAll')}</span>
+                <span class="text-[var(--color-primary)]">→</span>
+              </a>
+              {directoryEnabled && (
+                <a
+                  href={withLocale(`/${directorySlug}/`, lang)}
+                  class="font-mono text-xs uppercase tracking-wider text-[var(--color-muted-foreground)] hover:text-[var(--color-primary)] transition-colors"
+                >
+                  [ {directoryLabel} ]
+                </a>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+    )}
+
+    <div class="mt-6 pt-4 border-t border-[var(--color-border)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <span class="font-mono text-xs uppercase tracking-widest text-[var(--color-muted-foreground)] shrink-0">
+        {t('home.exploreCategories')} //
+      </span>
+      <div class="flex flex-wrap items-center gap-2">
+        {categoryList.map((cat) => (
+          <a
+            href={withLocale(`/category/${cat.slug}/`, lang)}
+            class="px-3 py-1.5 text-xs font-mono uppercase tracking-wider border border-[var(--color-border)] bg-[var(--color-card)] text-[var(--color-foreground)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] transition-colors inline-flex items-center gap-1.5 surface-control"
+          >
+            <span>{cat.name}</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>

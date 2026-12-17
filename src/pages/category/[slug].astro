@@ -1,0 +1,14 @@
+---
+import CategoryView from '../../views/CategoryView.astro';
+import { categoriesData } from '../../lib/config';
+
+export function getStaticPaths() {
+  return categoriesData.map((cat) => ({
+    params: { slug: cat.slug },
+  }));
+}
+
+const { slug } = Astro.params;
+---
+
+<CategoryView lang="en" slug={slug!} />

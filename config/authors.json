@@ -1,0 +1,28 @@
+{
+  "defaultAuthor": "FIND US PK Editorial",
+  "profiles": [
+    {
+      "slug": "editorial",
+      "name": {
+        "en": "FIND US PK Editorial"
+      },
+      "role": {
+        "en": "Publication byline"
+      },
+      "bio": {
+        "en": "The publication byline covers phone buying, device status, warranty, repair, and setup guides for readers in Pakistan."
+      },
+      "expertise": {
+        "en": [
+          "Phone buying checklists",
+          "Local device verification",
+          "Setup and transfer guides"
+        ]
+      },
+      "aliases": [
+        "FIND US PK",
+        "FIND US PK Editorial"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,135 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ArticleCard from '../components/ArticleCard.astro';
+import { getAuthorProfileBySlug, authorMatchesProfile } from '../lib/authors';
+import { useTranslations, pickLocalized, withLocale, type Lang } from '../lib/i18n';
+import { getPostsByLang, getArticleSlug } from '../lib/posts';
+
+interface Props {
+  lang: Lang;
+  slug: string;
+}
+
+const { lang, slug } = Astro.props;
+const t = useTranslations(lang);
+const profile = getAuthorProfileBySlug(slug);
+if (!profile) {
+  throw new Error(`Missing author profile: ${slug}`);
+}
+
+const authorName = pickLocalized(profile.name, lang, slug);
+const authorRole = pickLocalized(profile.role, lang, '');
+const authorBio = pickLocalized(profile.bio, lang, '');
+const expertise = pickLocalized(profile.expertise, lang, [] as string[]);
+
+const posts = (await getPostsByLang(lang))
+  .filter((post) => authorMatchesProfile(post.data.author, profile))
+  .slice(0, 12);
+---
+
+<BaseLayout title={authorName} description={authorBio} lang={lang}>
+  <article class="max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
+    <nav class="font-mono text-xs uppercase tracking-wider mb-6 pb-4 border-b border-[var(--color-border)] flex items-center justify-between" aria-label="Breadcrumb">
+      <ol class="flex items-center space-x-2 text-[var(--color-muted-foreground)]">
+        <li>
+          <a href={withLocale('/', lang)} class="hover:text-[var(--color-primary)]">{t('nav.home')}</a>
+        </li>
+        <li aria-hidden="true">/</li>
+        <li class="text-[var(--color-foreground)] font-semibold">{authorName}</li>
+      </ol>
+      <span class="text-[var(--color-muted-foreground)]">AUTHOR DOSSIER</span>
+    </nav>
+
+    <header class="mb-14 pb-10 border-b-2 border-[var(--color-border-strong)] grid gap-8 lg:grid-cols-12 items-start">
+      <div class="lg:col-span-8">
+        <div class="editorial-kicker mb-2.5">{t('author.kicker')}</div>
+        <h1 class="font-editorial text-4xl sm:text-5xl font-bold text-[var(--color-foreground)] mb-3">
+          {authorName}
+        </h1>
+        {authorRole && (
+          <p class="font-mono text-xs uppercase tracking-widest text-[var(--color-primary)] font-semibold mb-6">
+            {authorRole}
+          </p>
+        )}
+        <p class="text-base sm:text-lg text-[var(--color-muted-foreground)] leading-relaxed max-w-3xl mb-6">
+          {authorBio}
+        </p>
+
+        {expertise.length > 0 && (
+          <div>
+            <span class="font-mono text-xs uppercase tracking-wider text-[var(--color-muted-foreground)] block mb-3">
+              {t('author.coverageAreas')}
+            </span>
+            <div class="flex flex-wrap gap-2">
+              {expertise.map((item) => (
+                <span class="px-3 py-1.5 border border-[var(--color-border)] bg-[var(--color-card)] font-mono text-xs text-[var(--color-foreground)] surface-control">
+                  {item}
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+
+      <aside class="lg:col-span-4 border border-[var(--color-border)] bg-[var(--color-card)] border-t-2 border-t-[var(--color-border-strong)] p-6 surface-card">
+        <h2 class="font-mono text-xs font-semibold uppercase tracking-widest text-[var(--color-foreground)] mb-4 pb-2 border-b border-[var(--color-border)]">
+          {t('author.transparency')}
+        </h2>
+        <ul class="space-y-3 font-mono text-xs uppercase tracking-wider">
+          <li>
+            <a href={withLocale('/editorial/', lang)} class="flex items-center justify-between text-[var(--color-foreground)] hover:text-[var(--color-primary)] transition-colors">
+              <span>{t('nav.editorial')}</span>
+              <span class="text-[var(--color-primary)]">→</span>
+            </a>
+          </li>
+          <li>
+            <a href={withLocale('/methodology/', lang)} class="flex items-center justify-between text-[var(--color-foreground)] hover:text-[var(--color-primary)] transition-colors">
+              <span>{t('nav.methodology')}</span>
+              <span class="text-[var(--color-primary)]">→</span>
+            </a>
+          </li>
+          <li>
+            <a href={withLocale('/about/', lang)} class="flex items-center justify-between text-[var(--color-foreground)] hover:text-[var(--color-primary)] transition-colors">
+              <span>{t('nav.about')}</span>
+              <span class="text-[var(--color-primary)]">→</span>
+            </a>
+          </li>
+          <li>
+            <a href={withLocale('/contact/', lang)} class="flex items-center justify-between text-[var(--color-foreground)] hover:text-[var(--color-primary)] transition-colors">
+              <span>{t('nav.contact')}</span>
+              <span class="text-[var(--color-primary)]">→</span>
+            </a>
+          </li>
+        </ul>
+      </aside>
+    </header>
+
+    <section>
+      <div class="mb-8">
+        <div class="editorial-kicker mb-2">{t('author.publishedDispatches')}</div>
+        <h2 class="font-editorial text-2xl sm:text-3xl font-bold">{t('author.latestArticles')}</h2>
+      </div>
+      {posts.length > 0 ? (
+        <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {posts.map((post, idx) => (
+            <ArticleCard
+              title={post.data.title}
+              description={post.data.description}
+              pubDate={post.data.pubDate}
+              category={post.data.category}
+              coverImage={post.data.coverImage}
+              coverImageAlt={post.data.coverImageAlt}
+              slug={getArticleSlug(post.slug)}
+              lang={lang}
+              index={idx}
+            />
+          ))}
+        </div>
+      ) : (
+        <div class="border border-[var(--color-border)] bg-[var(--color-card)] p-12 text-center surface-card">
+          <p class="text-[var(--color-muted-foreground)]">{t('home.emptyPosts')}</p>
+        </div>
+      )}
+    </section>
+  </article>
+</BaseLayout>

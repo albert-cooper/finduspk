@@ -1,0 +1,229 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import BackToTop from '../components/BackToTop.astro';
+import {
+  site,
+  integrations,
+  theme,
+  isMultilingual,
+  isValidAdSenseId,
+  getThemeCssVariables,
+} from '../lib/config';
+import {
+  getLangFromUrl,
+  getLocaleTag,
+  getOgLocale,
+  pickLocalized,
+  supportedLocales,
+  withLocale,
+  type Lang,
+} from '../lib/i18n';
+
+interface Props {
+  title: string;
+  description: string;
+  image?: string;
+  article?: boolean;
+  robots?: string;
+  noindex?: boolean;
+  disableAds?: boolean;
+  publishedTime?: string;
+  modifiedTime?: string;
+  author?: string;
+  lang?: Lang;
+  alternateUrls?: Record<string, string>;
+}
+
+const {
+  title,
+  description,
+  image = site.ogImage || '/images/site/og-default.png',
+  article = false,
+  robots = 'index,follow',
+  noindex = false,
+  disableAds = false,
+  publishedTime,
+  modifiedTime,
+  author,
+  alternateUrls,
+} = Astro.props;
+
+const lang = Astro.props.lang || getLangFromUrl(Astro.url);
+const htmlLang = getLocaleTag(lang);
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const ogImage = new URL(image, Astro.site);
+const robotsContent = noindex ? 'noindex,follow' : robots;
+const themeCss = getThemeCssVariables();
+
+// Compute verified alternate URLs for multilingual hreflang & switcher
+const computedAlternates: Record<string, string> = {};
+if (isMultilingual) {
+  if (alternateUrls) {
+    Object.assign(computedAlternates, alternateUrls);
+  } else {
+    const stripped = Astro.url.pathname.replace(new RegExp(`^/(${supportedLocales.join('|')})(/|$)`), '/');
+    for (const loc of supportedLocales) {
+      computedAlternates[loc] = withLocale(stripped, loc);
+    }
+  }
+}
+
+const fallbackHomeUrls: Record<string, string> = {};
+for (const loc of supportedLocales) {
+  fallbackHomeUrls[loc] = withLocale('/', loc);
+}
+
+const alternateEntries = Object.entries(computedAlternates);
+const xDefaultPath =
+  computedAlternates[site.defaultLocale] ||
+  (alternateEntries.length > 0 ? alternateEntries[0][1] : withLocale('/', site.defaultLocale));
+
+// AdSense gating: never fire invalid requests when disabled or ID is missing/placeholder
+const adsenseId = (integrations.adsense?.publisherId || '').trim();
+const adsenseActive = Boolean(integrations.adsense?.enabled && isValidAdSenseId(adsenseId));
+const adsenseLoadScript =
+  adsenseActive && !disableAds && integrations.adsense.verificationMode !== 'meta';
+
+const orgDescription = pickLocalized(site.description, lang, site.name);
+const publisherEntityName = pickLocalized(site.publisherEntity, lang, site.name) || site.name;
+const sameAsLinks = Object.values(site.social || {}).filter(Boolean);
+const lightBgColor = theme.colors?.light?.background || '#fafafa';
+const darkBgColor = theme.colors?.dark?.background || '#0a0a0c';
+const initialThemeColor = theme.defaultMode === 'dark' ? darkBgColor : lightBgColor;
+---
+
+<!doctype html>
+<html lang={htmlLang} class={theme.defaultMode === 'dark' ? 'dark' : ''}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content={initialThemeColor} />
+    <link rel="icon" type="image/svg+xml" href={site.favicon || '/favicon.svg'} />
+    <link rel="canonical" href={canonicalURL} />
+
+    <style is:inline set:html={themeCss}></style>
+
+    {theme.googleFontsUrl && (
+      <>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+          rel="preload"
+          href={theme.googleFontsUrl}
+          as="style"
+          onload="this.onload=null;this.rel='stylesheet'"
+        />
+        <noscript>
+          <link rel="stylesheet" href={theme.googleFontsUrl} />
+        </noscript>
+      </>
+    )}
+
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={site.name}
+      href={withLocale('/rss.xml', lang)}
+    />
+
+    {isMultilingual &&
+      alternateEntries.length > 0 &&
+      alternateEntries.map(([loc, path]) => (
+        <link
+          rel="alternate"
+          hreflang={getLocaleTag(loc)}
+          href={new URL(path, Astro.site)}
+        />
+      ))}
+    {isMultilingual && alternateEntries.length > 0 && (
+      <link rel="alternate" hreflang="x-default" href={new URL(xDefaultPath, Astro.site)} />
+    )}
+
+    <title>{title} | {site.name}</title>
+    <meta name="title" content={`${title} | ${site.name}`} />
+    <meta name="description" content={description} />
+    <meta name="robots" content={robotsContent} />
+    <meta name="author" content={author || publisherEntityName} />
+
+    <meta property="og:type" content={article ? 'article' : 'website'} />
+    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:locale" content={getOgLocale(lang)} />
+    <meta property="og:site_name" content={site.name} />
+
+    {article && publishedTime && (
+      <meta property="article:published_time" content={publishedTime} />
+    )}
+    {article && modifiedTime && (
+      <meta property="article:modified_time" content={modifiedTime} />
+    )}
+    {article && author && (
+      <meta property="article:author" content={author} />
+    )}
+
+    <meta property="twitter:card" content="summary_large_image" />
+    <meta property="twitter:url" content={canonicalURL} />
+    <meta property="twitter:title" content={title} />
+    <meta property="twitter:description" content={description} />
+    <meta property="twitter:image" content={ogImage} />
+
+    <script is:inline define:vars={{ defaultThemeMode: theme.defaultMode || 'light', lightBgColor, darkBgColor }}>
+      (() => {
+        let mode = defaultThemeMode;
+        try {
+          const saved = localStorage.getItem('theme');
+          if (saved === 'dark' || saved === 'light') {
+            mode = saved;
+          }
+        } catch {}
+        document.documentElement.classList.toggle('dark', mode === 'dark');
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', mode === 'dark' ? darkBgColor : lightBgColor);
+      })();
+    </script>
+
+    {adsenseActive && (
+      <meta name="google-adsense-account" content={adsenseId} />
+    )}
+
+    {adsenseLoadScript && (
+      <script
+        async
+        src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adsenseId}`}
+        crossorigin="anonymous"
+      ></script>
+    )}
+
+    <script
+      type="application/ld+json"
+      set:html={JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'Organization',
+        name: site.name,
+        url: site.url,
+        logo: new URL(site.logo.light, Astro.site).toString(),
+        description: orgDescription,
+        sameAs: sameAsLinks,
+      })}
+    />
+  </head>
+  <body class="min-h-screen bg-[var(--color-background)] text-[var(--color-foreground)] flex flex-col antialiased">
+    <a href="#main-content" class="skip-link">
+      {htmlLang.startsWith('zh') ? '跳至正文内容' : 'Skip to main content'}
+    </a>
+    <Header
+      lang={lang}
+      alternateUrls={computedAlternates}
+      fallbackHomeUrls={fallbackHomeUrls}
+    />
+    <main id="main-content" class="flex-1" tabindex="-1">
+      <slot />
+    </main>
+    <Footer lang={lang} />
+    <BackToTop />
+  </body>
+</html>

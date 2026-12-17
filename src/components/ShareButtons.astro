@@ -1,0 +1,48 @@
+---
+import CopyLinkButton from './CopyLinkButton';
+import { useTranslations, type Lang } from '../lib/i18n';
+
+interface Props {
+  url: string;
+  title: string;
+  lang: Lang;
+}
+
+const { url, title, lang } = Astro.props;
+const t = useTranslations(lang);
+const encodedUrl = encodeURIComponent(url);
+const encodedTitle = encodeURIComponent(title);
+
+const shareUrls = [
+  { label: 'X', aria: 'Share on X', href: `https://twitter.com/intent/tweet?url=${encodedUrl}&text=${encodedTitle}` },
+  { label: 'LinkedIn', aria: 'Share on LinkedIn', href: `https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}` },
+  { label: 'Reddit', aria: 'Share on Reddit', href: `https://www.reddit.com/submit?url=${encodedUrl}&title=${encodedTitle}` },
+  { label: 'Facebook', aria: 'Share on Facebook', href: `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}` },
+];
+---
+
+<div class="mt-8 pt-6 border-t border-[var(--color-border)] flex flex-col sm:flex-row sm:items-center justify-between gap-4" data-share-buttons data-pagefind-ignore>
+  <span class="font-mono text-xs uppercase tracking-wider text-[var(--color-muted-foreground)]">
+    {t('share.title')} //
+  </span>
+
+  <div class="flex flex-wrap items-center gap-2">
+    {shareUrls.map((item) => (
+      <a
+        href={item.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="h-9 px-3 inline-flex items-center border border-[var(--color-border)] bg-[var(--color-card)] font-mono text-xs uppercase tracking-wider text-[var(--color-foreground)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] transition-colors surface-control"
+        aria-label={item.aria}
+      >
+        {item.label}
+      </a>
+    ))}
+    <CopyLinkButton
+      url={url}
+      label={t('share.copyLink')}
+      copiedLabel={t('share.linkCopied')}
+      client:load
+    />
+  </div>
+</div>

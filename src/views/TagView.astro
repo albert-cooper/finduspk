@@ -1,0 +1,94 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ArticleCard from '../components/ArticleCard.astro';
+import { site } from '../lib/config';
+import { useTranslations, withLocale, isChinese, isTraditionalChinese, type Lang } from '../lib/i18n';
+import { getArticleSlug } from '../lib/posts';
+import {
+  getTagHubBySlug,
+  getAvailableLocalesForTag,
+  isIndexableTagHub,
+} from '../lib/tags';
+
+interface Props {
+  lang: Lang;
+  slug: string;
+}
+
+const { lang, slug } = Astro.props;
+const t = useTranslations(lang);
+const tagHub = await getTagHubBySlug(lang, slug);
+if (!tagHub) {
+  throw new Error(`Missing tag hub: ${slug}`);
+}
+
+const alternateUrls = await getAvailableLocalesForTag(slug);
+const description = isTraditionalChinese(lang)
+  ? `瀏覽 ${site.name} 關於「${tagHub.label}」的全部原創報導、評測與實用指南。`
+  : isChinese(lang)
+    ? `浏览 ${site.name} 关于「${tagHub.label}」的全部原创报道、评测与实用指南。`
+    : `Browse ${site.name} guides, comparisons, and verified coverage about ${tagHub.label}.`;
+
+const title = isTraditionalChinese(lang)
+  ? `${tagHub.label} 主題聚合`
+  : isChinese(lang)
+    ? `${tagHub.label} 主题聚合`
+    : `${tagHub.label} Topic Hub`;
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  noindex={!isIndexableTagHub(tagHub.count)}
+  lang={lang}
+  alternateUrls={alternateUrls}
+>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
+    <nav class="font-mono text-xs uppercase tracking-wider mb-6 pb-4 border-b border-[var(--color-border)] flex items-center justify-between" aria-label="Breadcrumb">
+      <ol class="flex items-center space-x-2 text-[var(--color-muted-foreground)]">
+        <li>
+          <a href={withLocale('/', lang)} class="hover:text-[var(--color-primary)]">{t('nav.home')}</a>
+        </li>
+        <li aria-hidden="true">/</li>
+        <li class="text-[var(--color-foreground)] font-semibold">#{tagHub.label}</li>
+      </ol>
+      <span class="text-[var(--color-muted-foreground)]">TOPIC // {tagHub.count}</span>
+    </nav>
+
+    <header class="mb-10 pb-8 border-b-2 border-[var(--color-border-strong)] grid gap-6 lg:grid-cols-12 items-end">
+      <div class="lg:col-span-8">
+        <div class="editorial-kicker mb-2.5">{t('tag.kicker')}</div>
+        <h1 class="font-editorial text-4xl sm:text-5xl font-bold text-[var(--color-foreground)] mb-3">
+          #{tagHub.label}
+        </h1>
+        <p class="text-base sm:text-lg text-[var(--color-muted-foreground)] leading-relaxed">
+          {description}
+        </p>
+      </div>
+      <div class="lg:col-span-4 border border-[var(--color-border)] bg-[var(--color-surface)] p-5 surface-card">
+        <div class="font-mono text-xs text-[var(--color-primary)] font-semibold uppercase tracking-wider mb-1">
+          {t('tag.noteTitle')}
+        </div>
+        <p class="text-xs text-[var(--color-muted-foreground)] leading-relaxed">
+          {t('tag.noteBody')}
+        </p>
+      </div>
+    </header>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      {tagHub.posts.map((post, idx) => (
+        <ArticleCard
+          title={post.data.title}
+          description={post.data.description}
+          pubDate={post.data.pubDate}
+          category={post.data.category}
+          coverImage={post.data.coverImage}
+          coverImageAlt={post.data.coverImageAlt}
+          slug={getArticleSlug(post.slug)}
+          lang={lang}
+          index={idx}
+        />
+      ))}
+    </div>
+  </div>
+</BaseLayout>

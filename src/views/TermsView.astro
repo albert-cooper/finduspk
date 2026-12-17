@@ -1,0 +1,126 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site, pagesMeta } from '../lib/config';
+import {
+  useTranslations,
+  pickLocalized,
+  withLocale,
+  isChinese,
+  isTraditionalChinese,
+  type Lang,
+} from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const lastUpdated = pickLocalized(pagesMeta.lastUpdated, lang, '');
+const legalNote = pickLocalized(pagesMeta.legalJurisdictionNote, lang, '');
+const zhTW = isTraditionalChinese(lang);
+const zh = isChinese(lang);
+const desc = zhTW
+  ? `${site.name} 服務條款：說明訪問與使用本網站內容、版權與責任邊界之相關規則。`
+  : zh
+    ? `${site.name} 服务条款：说明访问与使用本网站内容、版权与责任边界的相关规则。`
+    : `Terms of Service governing access to and use of ${site.name} (${site.domain}).`;
+---
+
+<BaseLayout title={t('nav.terms')} description={desc} lang={lang}>
+  <article class="max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
+    <nav class="font-mono text-xs uppercase tracking-wider mb-6 pb-4 border-b border-[var(--color-border)] flex items-center justify-between" aria-label="Breadcrumb">
+      <ol class="flex items-center space-x-2 text-[var(--color-muted-foreground)]">
+        <li>
+          <a href={withLocale('/', lang)} class="hover:text-[var(--color-primary)]">{t('nav.home')}</a>
+        </li>
+        <li aria-hidden="true">/</li>
+        <li class="text-[var(--color-foreground)] font-semibold">{t('nav.terms')}</li>
+      </ol>
+      <span class="text-[var(--color-muted-foreground)]">LEGAL // TERMS</span>
+    </nav>
+
+    <header class="mb-10 pb-8 border-b-2 border-[var(--color-border-strong)]">
+      <div class="editorial-kicker mb-2.5">TERMS OF SERVICE</div>
+      <h1 class="font-editorial text-4xl sm:text-5xl font-bold text-[var(--color-foreground)] mb-3">
+        {t('nav.terms')}
+      </h1>
+      {lastUpdated && (
+        <p class="font-mono text-xs text-[var(--color-muted-foreground)]">
+          {zhTW ? `最後更新：${lastUpdated}` : zh ? `最后更新：${lastUpdated}` : `Last updated: ${lastUpdated}`}
+        </p>
+      )}
+    </header>
+
+    <div class="prose max-w-3xl">
+      {zhTW ? (
+        <>
+          <p>歡迎使用 {site.name}（{site.domain}）。訪問或瀏覽本網站即表示您同意遵守以下服務條款。</p>
+          <h2>1. 內容性質與使用範圍</h2>
+          <p>本網站提供的文章、指南與對照資料僅供一般資訊參考與學習用途，不構成任何專業法律、投資、醫療或安全擔保。</p>
+          <h2>2. 知識產權</h2>
+          <p>除明確標註來自第三方並受其原授權保護的引用內容外，本網站的原創文字、排版與品牌資產均受版權法保護。未經書面許可，請勿批量抓取、鏡像或用於商業轉載。</p>
+          <h2>3. 合理使用規範</h2>
+          <p>您不得利用自動化手段惡意攻擊、干擾本網站正常運行，或試圖未授權訪問託管系統。</p>
+          <h2>4. 外部連結與第三方廣告</h2>
+          <p>本站可能包含第三方網站連結或由第三方廣告平台提供的廣告。我們不對外部網站或廣告主的產品與服務承擔責任。</p>
+          <h2>5. 免責與責任限制</h2>
+          <p>本網站按「現狀」提供，不對持續不間斷運行或資訊絕對無誤作出明示或默示保證。在適用法律允許的最大範圍內，我們不對因使用本站資訊而產生的間接或附帶損失承擔責任。</p>
+          {legalNote && (
+            <>
+              <h2>6. 適用法律與爭議處理</h2>
+              <p>{legalNote}</p>
+            </>
+          )}
+          <h2>條款變更與聯繫方式</h2>
+          <p>我們可能因應業務或法規變動更新本條款，並於頁首標明最新日期。如有問題，請聯繫 <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>。</p>
+        </>
+      ) : zh ? (
+        <>
+          <p>欢迎使用 {site.name}（{site.domain}）。访问或浏览本网站即表示您同意遵守以下服务条款。</p>
+          <h2>1. 内容性质与使用范围</h2>
+          <p>本网站提供的文章、指南与对照资料仅供一般信息参考与学习用途，不构成任何专业法律、投资、医疗或安全担保。</p>
+          <h2>2. 知识产权</h2>
+          <p>除明确标注来自第三方并受其原授权保护的引用内容外，本网站的原创文字、排版与品牌资产均受版权法保护。未经书面许可，请勿批量抓取、镜像或用于商业转载。</p>
+          <h2>3. 合理使用规范</h2>
+          <p>您不得利用自动化手段恶意攻击、干扰本网站正常运行，或试图未授权访问托管系统。</p>
+          <h2>4. 外部链接与第三方广告</h2>
+          <p>本站可能包含第三方网站链接或由第三方广告平台提供的广告。我们不对外部网站或广告主的产品与服务承担责任。</p>
+          <h2>5. 免责与责任限制</h2>
+          <p>本网站按「现状」提供，不对持续不间断运行或信息绝对无误作出明示或默示保证。在适用法律允许的最大范围内，我们不对因使用本站信息而产生的间接或附带损失承担责任。</p>
+          {legalNote && (
+            <>
+              <h2>6. 适用法律与争议处理</h2>
+              <p>{legalNote}</p>
+            </>
+          )}
+          <h2>条款变更与联系方式</h2>
+          <p>我们可能因应业务或法规变动更新本条款，并于页首标明最新日期。如有问题，请联系 <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>。</p>
+        </>
+      ) : (
+        <>
+          <p>Welcome to {site.name} ({site.domain}). By accessing or browsing this website, you agree to these Terms of Service.</p>
+          <h2>1. Informational Purpose</h2>
+          <p>All articles, comparisons, and tutorials on this website are published for general informational and educational purposes only. They do not constitute legal, financial, medical, or professional advice.</p>
+          <h2>2. Intellectual Property</h2>
+          <p>Unless explicitly attributed to third-party sources under their respective licenses, original text, graphics, and site assets published on {site.name} are protected by applicable copyright laws. Bulk scraping, mirroring, or unauthorized commercial republication is prohibited.</p>
+          <h2>3. Acceptable Use</h2>
+          <p>You agree not to disrupt site availability, attempt unauthorized access to underlying infrastructure, or violate applicable laws while using this site.</p>
+          <h2>4. External Links &amp; Third-Party Advertising</h2>
+          <p>This website links to third-party documentation and may display third-party advertisements. We do not control and are not responsible for external websites, advertised products, or third-party terms.</p>
+          <h2>5. Disclaimer of Warranties &amp; Limitation of Liability</h2>
+          <p>This site is provided "as is" and "as available" without warranties of any kind. To the fullest extent permitted by applicable law, {site.name} shall not be liable for indirect, incidental, or consequential damages arising from reliance on published content.</p>
+          {legalNote && (
+            <>
+              <h2>6. Governing Law &amp; Disputes</h2>
+              <p>{legalNote}</p>
+            </>
+          )}
+          <h2>Changes &amp; Contact</h2>
+          <p>We revise the “Last updated” date when these terms change.</p>
+          {site.contactEmail && <p>Questions may be sent to <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>.</p>}
+        </>
+      )}
+    </div>
+  </article>
+</BaseLayout>

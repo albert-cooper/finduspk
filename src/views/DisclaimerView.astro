@@ -1,0 +1,126 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site, pagesMeta } from '../lib/config';
+import {
+  useTranslations,
+  pickLocalized,
+  withLocale,
+  isChinese,
+  isTraditionalChinese,
+  type Lang,
+} from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const lastUpdated = pickLocalized(pagesMeta.lastUpdated, lang, '');
+const aiDisclosure = pickLocalized(pagesMeta.aiAssistanceDisclosure, lang, '');
+const zhTW = isTraditionalChinese(lang);
+const zh = isChinese(lang);
+const desc = zhTW
+  ? `${site.name} 免責聲明：說明內容準確性、時效性、外鏈與 AI 輔助編審透明度。`
+  : zh
+    ? `${site.name} 免责声明：说明内容准确性、时效性、外链与 AI 辅助编审透明度。`
+    : `${site.name} Disclaimer covering informational accuracy, external links, risk notice, and editorial transparency.`;
+---
+
+<BaseLayout title={t('nav.disclaimer')} description={desc} lang={lang}>
+  <article class="max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
+    <nav class="font-mono text-xs uppercase tracking-wider mb-6 pb-4 border-b border-[var(--color-border)] flex items-center justify-between" aria-label="Breadcrumb">
+      <ol class="flex items-center space-x-2 text-[var(--color-muted-foreground)]">
+        <li>
+          <a href={withLocale('/', lang)} class="hover:text-[var(--color-primary)]">{t('nav.home')}</a>
+        </li>
+        <li aria-hidden="true">/</li>
+        <li class="text-[var(--color-foreground)] font-semibold">{t('nav.disclaimer')}</li>
+      </ol>
+      <span class="text-[var(--color-muted-foreground)]">LEGAL // DISCLAIMER</span>
+    </nav>
+
+    <header class="mb-10 pb-8 border-b-2 border-[var(--color-border-strong)]">
+      <div class="editorial-kicker mb-2.5">LEGAL DISCLOSURE</div>
+      <h1 class="font-editorial text-4xl sm:text-5xl font-bold text-[var(--color-foreground)] mb-4">
+        {t('nav.disclaimer')}
+      </h1>
+      <p class="text-base sm:text-lg text-[var(--color-muted-foreground)] max-w-3xl leading-relaxed">
+        {desc}
+      </p>
+    </header>
+
+    <div class="prose max-w-3xl">
+      {zhTW ? (
+        <>
+          <h2>一般資訊聲明</h2>
+          <p>
+            {site.name} 發布的所有文章、評測、對照表與操作指南均旨在提供清晰實用的資訊參考。在採取任何重要決策、系統配置變更或購買行為前，請務必自行核對相關廠商最新官方文件。
+          </p>
+          <h2>非專業意見</h2>
+          <p>本站內容不構成法律、稅務、投資、醫療或其他執業資格領域的專業建議。如有特定需求，請諮詢合資格專業人士。</p>
+          <h2>時效與自負風險</h2>
+          <p>軟體版本、產品定價與服務條款可能隨時變動。請在非生產環境中驗證教程步驟並做好備份，您需自行承擔操作風險。</p>
+          {aiDisclosure && (
+            <>
+              <h2>編輯工具與人工審校說明</h2>
+              <p>{aiDisclosure}</p>
+            </>
+          )}
+          <h2>外部連結</h2>
+          <p>文中引用之第三方連結僅為便於溯源與延伸閱讀，本站不對外部網站的內容準確性或可用性承擔責任。</p>
+          <h2>聯繫方式</h2>
+          <p>若對本免責聲明有疑問，請聯繫 <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>。</p>
+        </>
+      ) : zh ? (
+        <>
+          <h2>一般信息声明</h2>
+          <p>
+            {site.name} 发布的所有文章、评测、对照表与操作指南均旨在提供清晰实用的信息参考。在采取任何重要决策、系统配置变更或购买行为前，请务必自行核对相关厂商最新官方文档。
+          </p>
+          <h2>非专业意见</h2>
+          <p>本站内容不构成法律、税务、投资、医疗或其他执业资格领域的专业建议。如有特定需求，请咨询合格专业人士。</p>
+          <h2>时效与自负风险</h2>
+          <p>软件版本、产品定价与服务条款可能随时变动。请在非生产环境中验证教程步骤并做好备份，您需自行承担操作风险。</p>
+          {aiDisclosure && (
+            <>
+              <h2>编辑工具与人工审校说明</h2>
+              <p>{aiDisclosure}</p>
+            </>
+          )}
+          <h2>外部链接</h2>
+          <p>文中引用的第三方链接仅为便于溯源与延伸阅读，本站不对外部网站的内容准确性或可用性承担责任。</p>
+          <h2>联系方式</h2>
+          <p>若对本免责声明有疑问，请联系 <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>。</p>
+        </>
+      ) : (
+        <>
+          <h2>General Information Notice</h2>
+          <p>
+            All articles, comparisons, and tutorials on {site.name} are published for informational and educational reference. Always verify current specifications, pricing, and policies directly with the official provider before making purchasing or production decisions.
+          </p>
+          <h2>No Professional Advice</h2>
+          <p>Content on this site does not constitute legal, financial, tax, medical, or other licensed professional advice. Consult a qualified professional for decisions specific to your circumstances.</p>
+          <h2>Timeliness &amp; Use at Your Own Risk</h2>
+          <p>Software defaults, pricing tiers, and product features change frequently. Back up your data and test tutorial steps in a non-production environment before applying changes.</p>
+          {aiDisclosure && (
+            <>
+              <h2>Editorial Tooling &amp; Human Review Disclosure</h2>
+              <p>{aiDisclosure}</p>
+            </>
+          )}
+          <h2>External Links</h2>
+          <p>Outbound links are provided for source transparency and further reference. We do not control and are not responsible for external websites.</p>
+          <h2>Contact</h2>
+          {site.contactEmail && <p>Questions about this disclaimer may be sent to <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>.</p>}
+        </>
+      )}
+
+      {lastUpdated && (
+        <p class="text-[var(--color-muted-foreground)] mt-12 pt-8 border-t border-[var(--color-border)] font-mono text-xs">
+          {zhTW ? `最後更新：${lastUpdated}` : zh ? `最后更新：${lastUpdated}` : `Last updated: ${lastUpdated}`}
+        </p>
+      )}
+    </div>
+  </article>
+</BaseLayout>

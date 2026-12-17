@@ -1,0 +1,15 @@
+---
+import TagView from '../../views/TagView.astro';
+import { getTagHubs } from '../../lib/tags';
+
+export async function getStaticPaths() {
+  const hubs = await getTagHubs('en');
+  return hubs.map((hub) => ({
+    params: { slug: hub.slug },
+  }));
+}
+
+const { slug } = Astro.params;
+---
+
+<TagView lang="en" slug={slug!} />

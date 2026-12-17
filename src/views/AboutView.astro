@@ -1,0 +1,195 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site, pagesMeta } from '../lib/config';
+import { getDefaultAuthorProfile } from '../lib/authors';
+import {
+  useTranslations,
+  getCategoryList,
+  pickLocalized,
+  withLocale,
+  isChinese,
+  isTraditionalChinese,
+  type Lang,
+} from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const categories = getCategoryList(lang);
+const defaultAuthor = getDefaultAuthorProfile();
+const missionParagraphs = pickLocalized(pagesMeta.missionParagraphs, lang, [] as string[]);
+const audienceSummary = pickLocalized(pagesMeta.audienceSummary, lang, '');
+const nicheLabel = pickLocalized(pagesMeta.nicheLabel, lang, '');
+const siteDescription = pickLocalized(site.description, lang, '');
+const lastUpdated = pickLocalized(pagesMeta.lastUpdated, lang, '');
+const zhTW = isTraditionalChinese(lang);
+const zh = isChinese(lang);
+---
+
+<BaseLayout title={t('nav.about')} description={siteDescription} lang={lang}>
+  <article class="max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
+    <nav class="font-mono text-xs uppercase tracking-wider mb-6 pb-4 border-b border-[var(--color-border)] flex items-center justify-between" aria-label="Breadcrumb">
+      <ol class="flex items-center space-x-2 text-[var(--color-muted-foreground)]">
+        <li>
+          <a href={withLocale('/', lang)} class="hover:text-[var(--color-primary)]">{t('nav.home')}</a>
+        </li>
+        <li aria-hidden="true">/</li>
+        <li class="text-[var(--color-foreground)] font-semibold">{t('nav.about')}</li>
+      </ol>
+      <span class="text-[var(--color-muted-foreground)]">MASTHEAD & MANIFESTO</span>
+    </nav>
+
+    <header class="mb-10 pb-8 border-b-2 border-[var(--color-border-strong)]">
+      <div class="editorial-kicker mb-2.5">{zhTW ? '關於本刊物' : zh ? '关于本刊物' : 'ABOUT THE PUBLICATION'}</div>
+      <h1 class="font-editorial text-4xl sm:text-5xl font-bold text-[var(--color-foreground)] mb-4">
+        {zhTW ? `關於 ${site.name}` : zh ? `关于 ${site.name}` : `About ${site.name}`}
+      </h1>
+      <p class="text-base sm:text-lg text-[var(--color-muted-foreground)] max-w-3xl leading-relaxed">
+        {siteDescription}
+      </p>
+    </header>
+
+    <div class="prose max-w-3xl">
+      {zhTW ? (
+        <>
+          <h2>我們的使命</h2>
+          {missionParagraphs.map((p) => <p>{p}</p>)}
+
+          <h2>關於 {site.name}</h2>
+          <p>
+            {site.name}（{site.domain}）創立於 {site.foundedYear} 年，是一份專注於{nicheLabel}的獨立出版物。我們堅持以一手官方文檔、公開數據與可驗證步驟為基礎，拒絕誇大宣傳與低價值轉載。
+          </p>
+
+          <h2>內容覆蓋欄目</h2>
+          <ul>
+            {categories.map((cat) => (
+              <li>
+                <strong><a href={withLocale(`/category/${cat.slug}/`, lang)}>{cat.name}</a></strong> — {cat.description}
+              </li>
+            ))}
+          </ul>
+
+          <h2>目標讀者</h2>
+          <p>{audienceSummary}</p>
+
+          <h2>編輯標準與透明機制</h2>
+          <ul>
+            <li>關鍵數據、版本號與結論優先追溯至一手來源並標註發布與更新時間</li>
+            <li>明確區分官方規格、獨立分析與讀者可自行驗證的方法步驟</li>
+            <li>發現事實錯誤或過時資訊時及時修訂，並歡迎讀者透過聯繫頁面提交更正</li>
+          </ul>
+          <p>
+            進一步了解我們的編審流程，請查閱 <a href={withLocale('/editorial/', lang)}>編輯政策</a>、<a href={withLocale('/methodology/', lang)}>來源方法</a>
+            {defaultAuthor && (
+              <> 及 <a href={withLocale(`/authors/${defaultAuthor.slug}/`, lang)}>編輯團隊檔案</a></>
+            )}。
+          </p>
+
+          <h2>法律與隱私頁面</h2>
+          <ul>
+            <li><a href={withLocale('/privacy/', lang)}>隱私政策</a></li>
+            <li><a href={withLocale('/terms/', lang)}>服務條款</a></li>
+            <li><a href={withLocale('/disclaimer/', lang)}>免責聲明</a></li>
+            <li><a href={withLocale('/contact/', lang)}>聯繫我們</a></li>
+          </ul>
+        </>
+      ) : zh ? (
+        <>
+          <h2>我们的使命</h2>
+          {missionParagraphs.map((p) => <p>{p}</p>)}
+
+          <h2>关于 {site.name}</h2>
+          <p>
+            {site.name}（{site.domain}）创立于 {site.foundedYear} 年，是一份专注于{nicheLabel}的独立出版物。我们坚持以一手官方文档、公开数据与可验证步骤为基础，拒绝夸大宣传与低价值搬运。
+          </p>
+
+          <h2>内容覆盖栏目</h2>
+          <ul>
+            {categories.map((cat) => (
+              <li>
+                <strong><a href={withLocale(`/category/${cat.slug}/`, lang)}>{cat.name}</a></strong> — {cat.description}
+              </li>
+            ))}
+          </ul>
+
+          <h2>目标读者</h2>
+          <p>{audienceSummary}</p>
+
+          <h2>编辑标准与透明机制</h2>
+          <ul>
+            <li>关键数据、版本号与结论优先追溯至一手来源，并明确标注发布与更新时间</li>
+            <li>清晰区分官方规格、独立分析与读者可自行验证的操作步骤</li>
+            <li>发现事实错误或过时信息时及时修订，欢迎读者通过联系页面提交纠错</li>
+          </ul>
+          <p>
+            进一步了解我们的编审流程，请查阅 <a href={withLocale('/editorial/', lang)}>编辑政策</a>、<a href={withLocale('/methodology/', lang)}>来源方法</a>
+            {defaultAuthor && (
+              <> 及 <a href={withLocale(`/authors/${defaultAuthor.slug}/`, lang)}>编辑团队档案</a></>
+            )}。
+          </p>
+
+          <h2>法律与隐私页面</h2>
+          <ul>
+            <li><a href={withLocale('/privacy/', lang)}>隐私政策</a></li>
+            <li><a href={withLocale('/terms/', lang)}>服务条款</a></li>
+            <li><a href={withLocale('/disclaimer/', lang)}>免责声明</a></li>
+            <li><a href={withLocale('/contact/', lang)}>联系我们</a></li>
+          </ul>
+        </>
+      ) : (
+        <>
+          <h2>Our Mission</h2>
+          {missionParagraphs.map((p) => <p>{p}</p>)}
+
+          <h2>About {site.name}</h2>
+          <p>
+            This edition of <span translate="no">{site.name}</span> covers {nicheLabel}. Its checklists help you verify what applies to the phone you plan to buy or already own.
+          </p>
+
+          <h2>Editorial Desks</h2>
+          <ul>
+            {categories.map((cat) => (
+              <li>
+                <strong><a href={withLocale(`/category/${cat.slug}/`, lang)}>{cat.name}</a></strong> — {cat.description}
+              </li>
+            ))}
+          </ul>
+
+          <h2>Who We Write For</h2>
+          <p>{audienceSummary}</p>
+
+          <h2>Editorial Standards & Accountability</h2>
+          <ul>
+            <li>Key numbers, constraints, and claims link back to primary sources whenever available.</li>
+            <li>We clearly separate documented vendor specifications from independent analysis and reader-verifiable checks.</li>
+            <li>Substantive errors or outdated specs are corrected promptly, with visible update dates.</li>
+          </ul>
+          <p>
+            Learn more in our <a href={withLocale('/editorial/', lang)}>Editorial Policy</a>,{' '}
+            <a href={withLocale('/methodology/', lang)}>Sourcing Methodology</a>
+            {defaultAuthor && (
+              <>, and <a href={withLocale(`/authors/${defaultAuthor.slug}/`, lang)}>Editorial byline</a></>
+            )}.
+          </p>
+
+          <h2>Governance & Legal</h2>
+          <ul>
+            <li><a href={withLocale('/privacy/', lang)}>Privacy Policy</a></li>
+            <li><a href={withLocale('/terms/', lang)}>Terms of Service</a></li>
+            <li><a href={withLocale('/disclaimer/', lang)}>Disclaimer</a></li>
+            <li><a href={withLocale('/contact/', lang)}>Contact Us</a></li>
+          </ul>
+        </>
+      )}
+
+      {lastUpdated && (
+        <p class="text-[var(--color-muted-foreground)] mt-12 pt-8 border-t border-[var(--color-border)] font-mono text-xs">
+          {zhTW ? `最後更新：${lastUpdated}` : zh ? `最后更新：${lastUpdated}` : `Last updated: ${lastUpdated}`}
+        </p>
+      )}
+    </div>
+  </article>
+</BaseLayout>

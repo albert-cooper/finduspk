@@ -1,0 +1,264 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ArticleCard from '../components/ArticleCard.astro';
+import { site, integrations, categoriesData } from '../lib/config';
+import {
+  useTranslations,
+  pickLocalized,
+  getLocaleTag,
+  withLocale,
+  isChinese,
+  isTraditionalChinese,
+  type Lang,
+} from '../lib/i18n';
+import { getLatestPosts, getArticleSlug, getPostsByLang } from '../lib/posts';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+const allPosts = await getPostsByLang(lang);
+const latestPosts = await getLatestPosts(lang, 12);
+
+const tagline = pickLocalized(site.tagline, lang, site.name);
+const siteDescription = pickLocalized(site.description, lang, '');
+const directoryEnabled = Boolean(integrations.directory?.enabled);
+const directorySlug = integrations.directory?.slug || 'directory';
+const directoryTitle = pickLocalized(integrations.directory?.title, lang, 'Curated Directory');
+const directoryDescription = pickLocalized(integrations.directory?.description, lang, '');
+
+const websiteSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: site.name,
+  url: site.url,
+  description: siteDescription,
+  inLanguage: getLocaleTag(lang),
+  potentialAction: {
+    '@type': 'SearchAction',
+    target: {
+      '@type': 'EntryPoint',
+      urlTemplate: `${new URL(withLocale('/search/', lang), Astro.site).toString()}?q={search_term_string}`,
+    },
+    'query-input': 'required name=search_term_string',
+  },
+};
+
+const cardCopy = isTraditionalChinese(lang)
+  ? {
+      editorialTitle: '編輯獨立與審校標準',
+      editorialBody: '每篇指南與評測均以一手官方文件、原始發布記錄與可核對事實為基礎，不接受付費軟文或廠商干預。',
+      editorialCta: '閱讀編輯政策',
+      methodTitle: '來源核查與更新方法',
+      methodBody: '查看我們如何篩選一手資料、區分規格事實與評測建議，以及在產品變動時如何標註更新日期。',
+      methodCta: '了解來源方法',
+      aboutTitle: `認識 ${site.name}`,
+      aboutBody: '了解本站的創辦初衷、核心讀者群、內容覆蓋範圍，以及讀者糾錯與聯繫渠道。',
+      aboutCta: '關於我們',
+      dirCta: '瀏覽精選目錄',
+    }
+  : isChinese(lang)
+    ? {
+        editorialTitle: '编辑独立与审校标准',
+        editorialBody: '每篇指南与评测均以一手官方文档、原始发布记录与可核对事实为基础，不接受付费软文或厂商干预。',
+        editorialCta: '阅读编辑政策',
+        methodTitle: '来源核查与更新方法',
+        methodBody: '查看我们如何筛选一手资料、区分规格事实与实操建议，以及在产品变动时如何标注更新日期。',
+        methodCta: '了解来源方法',
+        aboutTitle: `认识 ${site.name}`,
+        aboutBody: '了解本站的创办初衷、核心读者群、内容覆盖范围，以及读者纠错与联系渠道。',
+        aboutCta: '关于我们',
+        dirCta: '浏览精选目录',
+      }
+    : {
+        editorialTitle: 'Editorial Independence',
+        editorialBody: 'Read how we choose topics, cite documentation, and handle corrections.',
+        editorialCta: 'Read Editorial Policy',
+        methodTitle: 'Sourcing & Verification',
+        methodBody: 'See how we verify a product detail or label an illustrative example.',
+        methodCta: 'Our Methodology',
+        aboutTitle: `About ${site.name}`,
+        aboutBody: 'Learn about our editorial scope, target readership, correction policy, and how to reach the editorial desk.',
+        aboutCta: 'About Us',
+        dirCta: 'Explore Directory',
+      };
+---
+
+<BaseLayout title={tagline} description={siteDescription} lang={lang}>
+  <script type="application/ld+json" set:html={JSON.stringify(websiteSchema)} />
+
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-16 grid gap-8 lg:grid-cols-2 items-center">
+    <div>
+      <h1 class="font-editorial text-4xl sm:text-5xl xl:text-6xl leading-tight mb-4">{tagline}</h1>
+      <p class="text-lg max-w-lg text-[var(--color-muted-foreground)] leading-relaxed">{siteDescription}</p>
+      {directoryEnabled && <a class="home-cta inline-flex items-center min-h-11 mt-6 px-4 surface-control font-bold" href={withLocale(`/${directorySlug}/`, lang)}>{directoryTitle} <span aria-hidden="true" class="ml-2">→</span></a>}
+    </div>
+    <nav aria-label="Phone guide topics">
+      <ul class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        {categoriesData.map((category) => (
+          <li class="min-w-0">
+            <a href={withLocale(`/category/${category.slug}/`, lang)} class="home-topic surface-card block h-full p-5 bg-[var(--color-card)] border border-[var(--color-border)] hover:border-[var(--color-primary)]">
+              <span class="flex justify-between items-start gap-2 text-lg font-bold">
+                {pickLocalized(category.name, lang, category.slug)} <span aria-hidden="true">↗</span>
+              </span>
+              <span class="block mt-2 text-sm text-[var(--color-muted-foreground)]">{pickLocalized(category.description, lang, '')}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </section>
+
+  <section class="py-12 sm:py-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="section-rule mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-[var(--color-foreground)]">
+            {t('home.latest')}
+          </h2>
+        </div>
+        <a
+          href={withLocale('/posts/', lang)}
+          class="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--color-foreground)] hover:text-[var(--color-primary)] transition-colors inline-flex items-center gap-2 self-start sm:self-auto"
+        >
+          <span>{t('home.viewAll')} ({allPosts.length})</span>
+          <span class="text-[var(--color-primary)]">→</span>
+        </a>
+      </div>
+
+      {latestPosts.length > 0 ? (
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {latestPosts.map((post, idx) => (
+            <ArticleCard
+              title={post.data.title}
+              description={post.data.description}
+              pubDate={post.data.pubDate}
+              category={post.data.category}
+              coverImage={post.data.coverImage}
+              coverImageAlt={post.data.coverImageAlt}
+              slug={getArticleSlug(post.slug)}
+              lang={lang}
+              index={idx}
+            />
+          ))}
+        </div>
+      ) : (
+        <div class="border border-[var(--color-border)] bg-[var(--color-card)] p-12 text-center surface-card">
+          <p class="text-[var(--color-muted-foreground)]">{t('home.emptyPosts')}</p>
+        </div>
+      )}
+
+      {allPosts.length > 0 && (
+        <div class="mt-10 flex justify-center">
+          <a href={withLocale('/posts/', lang)} class="btn-secondary w-full sm:w-auto">
+            <span>{t('home.browseAll')}</span>
+            <span>→</span>
+          </a>
+        </div>
+      )}
+    </div>
+  </section>
+
+  <section class="py-12 sm:py-16 bg-[var(--color-surface)] border-t border-[var(--color-border)]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="section-rule mb-8">
+        <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-[var(--color-foreground)]">
+          {t('home.standardsTitle')}
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {directoryEnabled ? (
+          <a
+            href={withLocale(`/${directorySlug}/`, lang)}
+            class="group p-6 sm:p-7 bg-[var(--color-card)] border border-[var(--color-border)] hover:border-[var(--color-border-strong)] transition-colors flex flex-col justify-between surface-card"
+          >
+            <div>
+              <div class="font-mono text-xs text-[var(--color-primary)] uppercase tracking-wider mb-3">
+                DIRECTORY // 01
+              </div>
+              <h3 class="font-editorial text-xl font-bold mb-2.5 group-hover:text-[var(--color-primary)] transition-colors">
+                {directoryTitle}
+              </h3>
+              <p class="text-sm text-[var(--color-muted-foreground)] leading-relaxed mb-6">
+                {directoryDescription}
+              </p>
+            </div>
+            <span class="font-mono text-xs uppercase tracking-wider text-[var(--color-foreground)] group-hover:text-[var(--color-primary)]">
+              {cardCopy.dirCta} →
+            </span>
+          </a>
+        ) : (
+          <a
+            href={withLocale('/about/', lang)}
+            class="group p-6 sm:p-7 bg-[var(--color-card)] border border-[var(--color-border)] hover:border-[var(--color-border-strong)] transition-colors flex flex-col justify-between surface-card"
+          >
+            <div>
+              <div class="font-mono text-xs text-[var(--color-primary)] uppercase tracking-wider mb-3">
+                MASTHEAD // 01
+              </div>
+              <h3 class="font-editorial text-xl font-bold mb-2.5 group-hover:text-[var(--color-primary)] transition-colors">
+                {cardCopy.aboutTitle}
+              </h3>
+              <p class="text-sm text-[var(--color-muted-foreground)] leading-relaxed mb-6">
+                {cardCopy.aboutBody}
+              </p>
+            </div>
+            <span class="font-mono text-xs uppercase tracking-wider text-[var(--color-foreground)] group-hover:text-[var(--color-primary)]">
+              {cardCopy.aboutCta} →
+            </span>
+          </a>
+        )}
+
+        <a
+          href={withLocale('/editorial/', lang)}
+          class="group p-6 sm:p-7 bg-[var(--color-card)] border border-[var(--color-border)] hover:border-[var(--color-border-strong)] transition-colors flex flex-col justify-between surface-card"
+        >
+          <div>
+            <div class="font-mono text-xs text-[var(--color-primary)] uppercase tracking-wider mb-3">
+              PRINCIPLES // 02
+            </div>
+            <h3 class="font-editorial text-xl font-bold mb-2.5 group-hover:text-[var(--color-primary)] transition-colors">
+              {cardCopy.editorialTitle}
+            </h3>
+            <p class="text-sm text-[var(--color-muted-foreground)] leading-relaxed mb-6">
+              {cardCopy.editorialBody}
+            </p>
+          </div>
+          <span class="font-mono text-xs uppercase tracking-wider text-[var(--color-foreground)] group-hover:text-[var(--color-primary)]">
+            {cardCopy.editorialCta} →
+          </span>
+        </a>
+
+        <a
+          href={withLocale('/methodology/', lang)}
+          class="group p-6 sm:p-7 bg-[var(--color-card)] border border-[var(--color-border)] hover:border-[var(--color-border-strong)] transition-colors flex flex-col justify-between surface-card"
+        >
+          <div>
+            <div class="font-mono text-xs text-[var(--color-primary)] uppercase tracking-wider mb-3">
+              VERIFICATION // 03
+            </div>
+            <h3 class="font-editorial text-xl font-bold mb-2.5 group-hover:text-[var(--color-primary)] transition-colors">
+              {cardCopy.methodTitle}
+            </h3>
+            <p class="text-sm text-[var(--color-muted-foreground)] leading-relaxed mb-6">
+              {cardCopy.methodBody}
+            </p>
+          </div>
+          <span class="font-mono text-xs uppercase tracking-wider text-[var(--color-foreground)] group-hover:text-[var(--color-primary)]">
+            {cardCopy.methodCta} →
+          </span>
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .home-cta { background: var(--color-accent); color: var(--color-accent-foreground); }
+  .home-cta:hover { box-shadow: inset 0 0 0 2px var(--color-accent-foreground); }
+  .home-topic { border-top: 3px solid var(--color-accent); }
+</style>
