@@ -6,7 +6,7 @@ lang: en
 category: pta-and-sim
 description: "Check every IMEI through official PTA channels before buying a phone in Pakistan, read the status result, and keep device identifiers private."
 coverImage: ./cover.webp
-coverImageAlt: "How to Check a Phone’s PTA Status Before You Buy in title typography"
+coverImageAlt: "A customer holds two phones above a glass shop counter with a SIM tray and ejector pin."
 tags:
   - Device Checks
   - Phone Buying

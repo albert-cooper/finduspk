@@ -6,7 +6,7 @@ lang: en
 category: buying-guides
 description: "Compare two budget Android phones in Pakistan by matching the exact variants, checking software support and warranty, and working out the full price."
 coverImage: ./cover.webp
-coverImageAlt: "How to Compare Two Budget Android Phones in Pakistan in title typography"
+coverImageAlt: "Mint-green and charcoal Android phones lie side by side on a yellow surface, showing their different camera layouts."
 tags:
   - Device Checks
   - Phone Buying

@@ -6,7 +6,7 @@ pubDate: 2026-12-17
 lang: en
 category: warranty-and-repairs
 coverImage: ./cover.webp
-coverImageAlt: "How to Check Samsung Phone Warranty in Pakistan in title typography"
+coverImageAlt: "A dark gray phone lies beside a folded receipt and a pen on a sunlit reddish-brown table."
 tags: [Phone Buying, Device Checks, Warranty]
 draft: false
 ---

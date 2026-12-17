@@ -6,7 +6,7 @@ author: FIND US PK Editorial
 lang: en
 category: setup-and-switching
 coverImage: ./cover.webp
-coverImageAlt: "What to Check Before You Erase Your Old Android Phone"
+coverImageAlt: "Two Android phones in light and dark cases are connected by a short cable on a lavender desk."
 tags: [Android, Device Checks, Phone Setup]
 draft: false
 ---

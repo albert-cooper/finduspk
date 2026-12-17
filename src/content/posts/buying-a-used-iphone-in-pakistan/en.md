@@ -6,7 +6,7 @@ author: FIND US PK Editorial
 lang: en
 category: buying-guides
 coverImage: ./cover.webp
-coverImageAlt: "Buying a Used iPhone in Pakistan in title typography"
+coverImageAlt: "A customer inspects a silver iPhone above a wooden counter in a phone shop."
 tags: [Phone Buying, Device Checks, iPhone]
 draft: false
 ---
